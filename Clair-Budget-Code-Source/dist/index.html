@@ -1,0 +1,2061 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Suivez vos revenus et vos dépenses par semaine, mois ou année."><title>Clair Budget</title>
+<meta name="budget-account" content="__BUDGET_ACCOUNT__">
+<meta name="theme-color" content="#252e57">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icone-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icone-180.png">
+<style>
+:root{color-scheme:light;--ink:#172e29;--muted:#51655e;--line:#dbe5df;--green:#164b3b;--paper:#f2f6f2;--white:#fff;--yellow:#f6cb49;--yellow-hover:#edbb2a;--yellow-ink:#2f250e}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}header{background:#102e26;color:white;padding:1rem max(5vw,1rem);font-size:1.15rem;font-weight:750;letter-spacing:-.03em}.mark{display:inline-grid;place-items:center;width:2rem;height:2rem;background:var(--yellow);color:var(--yellow-ink);border-radius:.65rem;margin-right:.65rem}main{max-width:1120px;margin:auto;padding:2.6rem 1.25rem}.top,.section-head,.actions{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}h1{font-size:clamp(2rem,5vw,3.8rem);letter-spacing:-.07em;margin:0;line-height:1.08}h2{font-size:1.25rem;letter-spacing:-.03em;margin:0}p{margin:.4rem 0;color:var(--muted)}button,input,select{font:inherit}button{cursor:pointer;background:white;color:var(--green);border:1px solid var(--line);border-radius:.7rem;padding:.57rem .8rem;font-weight:650}button:hover{background:#edf5ee}.primary{background:var(--yellow);border-color:#ab7b0b;color:var(--yellow-ink)}.primary:hover{background:var(--yellow-hover)}input,select{min-width:0;width:100%;padding:.55rem .65rem;background:white;color:var(--ink);border:1px solid #aebfb5;border-radius:.55rem}.period{width:auto}.cards{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:1rem;margin:1.65rem 0 1rem}.card,.panel{background:white;border:1px solid var(--line);border-radius:1.15rem;padding:1.2rem}.card:first-child{background:#174737;color:white;border-color:#174737}.card:first-child span{color:#d1e8dc}.card span{display:block;color:var(--muted)}.card strong{display:block;font-size:clamp(1.45rem,3vw,2.4rem);letter-spacing:-.045em;overflow-wrap:anywhere;margin-top:.35rem}.grid{display:grid;grid-template-columns:2fr 1fr;gap:1rem}.panel{min-width:0}.empty{padding:1.4rem 0 .6rem}.item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.5rem;border-top:1px solid var(--line);padding:.75rem 0}.item:first-child{margin-top:.8rem}.item b{overflow-wrap:anywhere}.meta{display:block;color:var(--muted);font-size:.875rem}.amount{text-align:right;font-weight:700;overflow-wrap:anywhere}.income{color:#146748}.expense{color:#953d38}.item button{font-size:.875rem;padding:.25rem .4rem}.bar{height:.45rem;background:#e4eee6;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:#437d63}.category{margin-top:.85rem}.category div:first-child{display:flex;justify-content:space-between;gap:.5rem;margin-bottom:.3rem}.foot{margin-top:1.3rem;font-size:.875rem}dialog{border:1px solid var(--line);border-radius:1.15rem;padding:1.25rem;width:min(440px,calc(100% - 2rem));color:var(--ink)}dialog::backdrop{background:#102e2699}form{display:grid;gap:.8rem}label{display:grid;gap:.25rem;font-weight:650}form .actions{justify-content:flex-end}.pair{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}#status{min-height:1.5em;margin-top:.7rem}:focus-visible{outline:3px solid #558969;outline-offset:3px}@media(max-width:720px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.card:first-child{grid-column:1/-1}main{padding-top:1.65rem}}@media(max-width:365px){.cards,.pair{grid-template-columns:1fr}}
+
+.month-nav{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}.month-nav label{font-size:.875rem;color:var(--muted)}.month-nav input{flex:1}.quick-actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}.quick-actions button{min-height:44px}.start{padding:1.15rem 0 .4rem}.start strong{display:block}.start p{margin-top:.25rem}.start button{margin-top:.65rem}.negative{color:#ffd7d2}.primary:disabled,button:disabled{opacity:.55;cursor:default}.section-head button{font-size:.875rem}#month-note{margin-top:.65rem;color:#d1e8dc;font-size:.875rem}
+
+.planning{margin:0 0 1rem;grid-template-columns:1fr 1fr}.plan-list{margin-top:.7rem}.plan-row{padding:.75rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.plan-title{display:flex;justify-content:space-between;align-items:baseline;gap:.45rem;flex-wrap:wrap}.plan-actions{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.4rem}.plan-actions button{font-size:.875rem;padding:.3rem .55rem}.plan-list .bar{margin:.45rem 0}.bar .over{background:#953d38}.plan-meta{font-size:.875rem}.plan-error{color:#953d38}@media(max-width:720px){.planning{grid-template-columns:1fr}}
+
+header{padding:.8rem max(5vw,1rem)}
+.page-nav{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:1.55rem;padding:.3rem;background:#e4ede6;border:1px solid var(--line);border-radius:.85rem;width:fit-content}
+.page-nav a{color:var(--ink);font-weight:650;text-decoration:none;padding:.55rem .75rem;border-radius:.55rem}
+.page-nav a[aria-current="page"]{background:#fff1b7;color:var(--yellow-ink);box-shadow:inset 0 0 0 1px #b58b22}
+.page-nav a:hover{background:#f7faf7}
+.screen{max-width:760px;margin-top:1.25rem}
+.screen h2{font-size:clamp(1.35rem,3vw,1.8rem)}
+.screen .panel+.panel{margin-top:1rem}
+.categories-detail summary{cursor:pointer;font-weight:650}
+.overview-note{max-width:36rem;color:var(--muted)}
+main{padding-top:1.4rem}
+@media(max-width:480px){.page-nav{display:grid;grid-template-columns:1fr 1fr;width:100%}}
+
+.space-picker{display:flex;align-items:end;gap:.55rem;flex-wrap:wrap;margin-bottom:1rem}
+.space-picker label{font-size:.875rem;flex:0 1 16rem;min-width:9rem}
+.space-picker button{min-height:40px}
+
+.expense-card{grid-column:1/-1}
+.expense-card h2{margin-bottom:.8rem}
+.expense-chart{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:clamp(1rem,4vw,2.4rem);align-items:center}
+.expense-ring{--ring:conic-gradient(#dce9e0 0 100%);display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:var(--ring);width:100%;min-width:0}
+.ring-center{display:grid;place-content:center;aspect-ratio:1;width:75%;min-width:0;border-radius:50%;background:white;text-align:center;padding:.3rem}
+.expense-card .ring-center strong{font-size:clamp(1.3rem,4.7vw,2.25rem);margin:0;line-height:1.1}
+.ring-center small{color:var(--muted);font-size:.875rem}
+.ring-legend{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.5rem 1.4rem}
+.ring-legend li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.45rem;align-items:baseline;font-variant-numeric:tabular-nums}
+.ring-legend .swatch{background:var(--segment);width:.7rem;height:.7rem;border-radius:50%}
+.ring-legend .category-name{overflow-wrap:anywhere;color:var(--ink)}
+.ring-legend b{font-size:.9rem}
+@media(min-width:721px){.cards{grid-template-columns:1.3fr 1fr}}
+@media(max-width:650px){.expense-chart{grid-template-columns:1fr;gap:1rem}.expense-ring{width:min(15rem,100%);justify-self:center}}
+
+.period-control{display:flex;flex-wrap:wrap;gap:.55rem;align-items:end;margin-top:.85rem}
+.period-control label{font-size:.875rem;flex:0 1 auto}
+.period-control input,.period-control select{min-height:42px}
+.period-control input[type="number"]{width:7rem}
+.period-caption{min-height:1.5em;margin:.4rem 0 0;font-size:.925rem}
+
+:root{--ink:#252c49;--muted:#505776;--line:#deddf0;--paper:#f6f5fc;--green:#334371;--yellow:#ffd354;--yellow-hover:#f2bf2e;--yellow-ink:#2f250e}
+body{background:linear-gradient(155deg,#fff7df 0,#f6f5fc 24rem,#f1f5ff 100%)}
+header{background:#252e57}
+.mark{background:#ffd354;color:#302410}
+main{padding-bottom:2.5rem}
+.space-picker{background:#edeafb;border:1px solid #dcd5f5;border-radius:1rem;padding:.7rem;align-items:end}
+.page-nav{background:#e5e9fb;border-color:#d6def6}
+.page-nav a:hover,.page-nav a:focus-visible{background:#f4f6ff}
+.page-nav a[aria-current="page"]{background:#fff0af;color:#32260d;box-shadow:inset 0 0 0 1px #b58b22}
+button:hover{background:#eef1fc}
+#add-income{background:#dff4e9;color:#164e3c;border-color:#acd4c0}
+#add-income:hover{background:#d0eddf}
+input,select{border-color:#a6afc9}
+:focus-visible{outline-color:#534ba6}
+.cards .card:first-child{background:#354574;border-color:#354574}
+.cards .card:first-child span,.cards .card:first-child #month-note{color:#e1e8ff}
+.cards .card:nth-child(2){background:#e0f3e8;border-color:#c3e6d3}
+.cards .card:nth-child(2) strong,.cards .card:nth-child(2) span{color:#164d3b}
+.expense-card{background:#fff9e8;border-color:#eee1ba}
+.ring-center{background:#fffdf6}
+.expense-ring{--ring:conic-gradient(#f2e5b7 0 100%)}
+#envelope-heading .panel{background:#f3eeff;border-color:#e1d7f8}
+#charge-heading .panel{background:#fff0e7;border-color:#efdbcd}
+#operations-heading .panel{background:#f4f7ff;border-color:#d9e3fa}
+.categories-detail summary{color:#34467f}
+.panel .bar{background:#e2d9f6}
+.panel .bar i{background:#7058b1}
+.panel .bar i.over{background:#953d38}
+dialog{border-color:#dcdaf0}
+dialog::backdrop{background:#252e5788}
+
+.operation-filters{display:flex;flex-wrap:wrap;gap:.65rem;align-items:end;margin:.85rem 0 .45rem}
+.operation-filters label{font-size:.875rem;flex:1 1 9rem}
+.operation-filters label:first-child{flex-basis:15rem}
+.filter-count{font-size:.875rem;margin:0}
+.plan-alert{color:#805006;font-weight:650}
+#envelope-suggestion{background:#fff5d4;border-radius:.65rem;padding:.65rem}
+#envelope-suggestion p{font-size:.875rem}
+
+.purchase-card{margin-top:1.2rem;background:#fff9e8;border-color:#eee1ba;display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);align-items:center;gap:clamp(1rem,4vw,2rem)}
+.purchase-ring{--available:0%;--available-color:#288061;--available-track:#eee1ba;display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--available-color) 0 var(--available),var(--available-track) var(--available) 100%)}
+.purchase-ring[data-state="low"]{--available-color:#e4a927}
+.purchase-ring[data-state="deficit"]{--available-track:#db917f}
+.purchase-center{display:grid;place-content:center;text-align:center;background:#fffdf6;width:78%;aspect-ratio:1;border-radius:50%;padding:.4rem;overflow-wrap:anywhere}
+.purchase-center span{color:var(--muted);font-size:.875rem}
+.purchase-center strong{font-size:clamp(1.2rem,4vw,2rem);font-variant-numeric:tabular-nums;line-height:1.1}
+.purchase-info h2{font-size:clamp(1.25rem,3vw,1.7rem)}
+.purchase-info details{margin-top:.65rem}
+.purchase-info summary{cursor:pointer;font-weight:650}
+.purchase-info label{margin-top:.55rem}
+.purchase-info input{width:min(100%,14rem)}
+.purchase-info .deficit,.purchase-center .deficit{color:#953d38}
+#purchase-result{font-weight:650}
+@media(max-width:600px){.purchase-card{grid-template-columns:1fr}.purchase-ring{width:min(100%,13rem);justify-self:center}}
+
+.charge-confirm{display:block;margin:.55rem 0}
+.charge-confirm-fields{display:flex;align-items:end;gap:.5rem;flex-wrap:wrap}
+.charge-confirm-fields label{font-size:.875rem;flex:0 1 10rem}
+.charge-confirm-fields button{min-height:40px}
+
+.pdf-import-dialog{width:min(650px,calc(100% - 2rem));max-height:calc(100dvh - 2rem)}
+.pdf-import-dialog section{margin-top:.7rem}
+.pdf-import-dialog input[type="checkbox"]{width:auto}
+.pdf-import-dialog .pdf-row{padding:.75rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.pdf-import-dialog .pdf-row label:first-child{display:flex;align-items:baseline;gap:.45rem}
+.pdf-import-dialog .pdf-row .meta{margin:.25rem 0 .45rem}
+.pdf-import-dialog .pdf-note{font-size:.875rem}
+
+.history-panel{margin-bottom:1rem}
+.history-panel dl{margin:.65rem 0 0}
+.history-panel dl div{display:flex;justify-content:space-between;align-items:baseline;gap:.45rem 1rem;flex-wrap:wrap;border-top:1px solid var(--line);padding:.55rem 0}
+.history-panel dt{text-transform:capitalize}
+.history-panel dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+
+.daily-guide{margin:.65rem 0;padding:.6rem .7rem;border-radius:.65rem;background:#edf5ee}
+.daily-guide strong{display:block;color:#164d3b;font-size:1.2rem}
+.daily-guide p{font-size:.875rem}
+.goal-panel{background:#f3eeff;border-color:#e1d7f8}
+.goal-progress{margin:.45rem 0}
+
+.pdf-review-tools{align-items:end;justify-content:flex-start}
+.pdf-review-tools label{flex:0 1 17rem}
+.pdf-row button{margin-top:.45rem}
+
+.smart-insights{margin-top:1rem;background:#edf2ff;border-color:#d6def6}
+.smart-insights ul{margin:.65rem 0 0;padding-left:1.2rem}
+.smart-insights li+li{margin-top:.35rem}
+.budget-cap{background:#fffaea;border-color:#e9dfbc}
+.budget-cap progress{display:block;width:100%;margin:.5rem 0}
+
+.calendar-panel{background:#f7f5ff;border-color:#e0d9f3}
+.calendar-month-nav{display:grid;grid-template-columns:auto 1fr auto;text-align:center;margin:1rem 0 .45rem}
+.calendar-month-nav strong{text-transform:capitalize}
+.calendar-month-nav button{min-width:42px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.22rem}
+.calendar-grid>span{font-size:.875rem;text-align:center;color:var(--muted);padding:.25rem 0}
+.calendar-grid button{display:grid;min-height:44px;place-items:center;align-content:center;gap:.22rem;padding:.27rem .1rem;font-variant-numeric:tabular-nums}
+.calendar-grid button[aria-pressed=true]{background:#fff0af;border-color:#a38322;color:#31270e}
+.calendar-grid button[aria-current=date]{box-shadow:inset 0 0 0 1px #534ba6}
+.calendar-legend,.calendar-marks{display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
+.calendar-legend{gap:.65rem;margin-top:.7rem;font-size:.875rem}
+.calendar-legend span{display:inline-flex;gap:.35rem;align-items:center}
+.calendar-marks{min-height:.45rem;justify-content:center}
+.calendar-dot{display:inline-block;width:.49rem;height:.49rem;border-radius:50%}
+.calendar-dot.pending-expense{background:#a85042}
+.calendar-dot.pending-income{background:#256e55}
+.calendar-dot.settled{background:#57568b}
+@media(max-width:365px){.calendar-grid{gap:.13rem}.calendar-grid>span{font-size:.75rem}}
+</style></head>
+<body><header><span class="mark" aria-hidden="true">€</span>Clair Budget</header><main>
+<div class="space-picker">
+  <label for="space-select">Espace budget<select id="space-select"></select></label>
+  <button id="space-add">+ Nouvel espace</button>
+</div>
+<nav class="page-nav" aria-label="Rubriques du budget">
+  <a href="#budget" aria-current="page">Accueil</a>
+  <a href="#envelope-heading">Enveloppes</a>
+  <a href="#charge-heading">À venir</a>
+  <a href="#calendar-heading">Calendrier</a>
+  <a href="#operations-heading">Opérations</a>
+  <a href="#goals-heading">Projets</a>
+</nav>
+<div class="top">
+  <h1>Mon budget</h1>
+</div>
+<div class="period-control" aria-label="Période affichée">
+  <label id="period-kind-label" for="period-kind">Période
+    <select id="period-kind"><option value="week">Semaine</option><option value="month" selected>Mois</option><option value="months">Plusieurs mois</option><option value="year">Année</option></select>
+  </label>
+  <label id="period-month-label" for="month"><span id="month-field-label">Mois</span>
+    <input class="period" id="month" type="month" min="1900-01" max="9999-12" required>
+  </label>
+  <label id="period-week-label" for="week-date" hidden>Date dans la semaine
+    <input class="period" id="week-date" type="date" min="1900-01-01" max="9999-12-31" required>
+  </label>
+  <label id="period-year-label" for="year" hidden>Année
+    <input class="period" id="year" type="number" min="1900" max="9999" step="1" required>
+  </label>
+  <label id="period-months-label" for="month-count" hidden>Nombre de mois
+    <input id="month-count" type="number" min="2" max="36" step="1" value="3" required>
+  </label>
+  <button id="current-month" type="button" hidden>Période actuelle</button>
+</div>
+<p class="period-caption" id="period-caption" hidden></p>
+<div class="quick-actions" aria-label="Ajouter une opération">
+  <button class="primary" id="add">+ Dépense</button>
+  <button id="add-income">+ Revenu</button>
+  <button id="weekly-add">Total de la semaine</button>
+</div>
+<section id="budget" data-screen aria-label="Accueil">
+  <section class="panel purchase-card" id="forecast" aria-labelledby="purchase-heading">
+    <div class="purchase-ring" id="purchase-ring"><div class="purchase-center">
+      <span>Disponible</span><strong id="forecast-value"></strong>
+    </div></div>
+    <div class="purchase-info">
+      <h2 id="purchase-heading">Disponible pour vos achats</h2>
+      <p id="forecast-note"></p>
+      <div id="daily-guide" class="daily-guide" hidden>
+        <strong id="daily-value"></strong><p id="daily-note"></p>
+        <a id="daily-goals-link" href="#goals-heading">Voir mes projets</a>
+      </div><p id="expected-income-note" hidden><a href="#charge-heading" id="expected-income-link"></a></p>
+      <details id="purchase-check">
+        <summary>Tester un achat</summary>
+        <label for="purchase-price">Prix de l’achat (€)</label>
+        <input id="purchase-price" inputmode="decimal" maxlength="12" placeholder="Ex. 49,90">
+        <p id="purchase-result" role="status"></p>
+      </details>
+    </div>
+  </section>
+  <section class="panel smart-insights" id="smart-insights" hidden>
+    <h2>À surveiller ce mois-ci</h2><ul id="smart-insight-list"></ul>
+  </section>
+  <div class="cards" aria-label="Bilan de la période">
+    <div class="card"><span>Solde</span><strong id="balance"></strong><p id="month-note">Revenus moins dépenses</p></div>
+    <div class="card"><span>Revenus</span><strong id="income"></strong></div>
+    <div class="card expense-card">
+      <h2 id="expense-heading">Dépenses du mois</h2>
+      <div class="expense-chart">
+        <div class="expense-ring" id="expense-ring"><div class="ring-center"><small>Total</small><strong id="expense"></strong></div></div>
+        <div><p id="ring-empty">Aucune dépense pour cette période.</p><ul id="ring-legend" class="ring-legend" aria-label="Dépenses par catégorie"></ul></div>
+      </div>
+    </div>
+  </div>
+  <section class="panel history-panel" id="monthly-history" hidden>
+    <h2>Dépenses mois par mois</h2>
+    <dl id="monthly-history-list"></dl>
+  </section>
+  <p id="overview-note" class="overview-note" hidden></p>
+</section>
+<section class="screen" id="envelope-heading" data-screen hidden>
+  <div class="panel budget-cap">
+    <div class="section-head"><h2>Budget du mois</h2><button id="cap-edit">Définir un plafond</button></div>
+    <p id="cap-summary">Fixez un plafond pour l’ensemble de vos dépenses du mois.</p>
+    <progress id="cap-progress" aria-label="Part du plafond mensuel utilisée" hidden></progress>
+  </div>
+  <div class="panel"><div class="section-head"><h2>Enveloppes</h2><button class="primary" id="envelope-add">+ Enveloppe</button></div><div id="envelopes" class="plan-list"></div></div>
+</section>
+<section class="screen" id="charge-heading" data-screen hidden>
+  <div class="panel"><div class="section-head"><h2>Revenus prévus</h2><button class="primary" id="aah-add">+ Prévoir l’AAH</button></div><div id="planned-incomes" class="plan-list"></div></div>
+  <div class="panel"><div class="section-head"><h2>Charges mensuelles</h2><button class="primary" id="charge-add">+ Charge</button></div><p id="charge-summary"></p><div id="charges" class="plan-list"></div></div>
+</section>
+<section class="screen" id="calendar-heading" data-screen hidden>
+  <div class="panel calendar-panel">
+    <div class="section-head"><h2>Calendrier prévisionnel</h2><a href="#charge-heading">Gérer les échéances</a></div>
+    <div class="actions calendar-month-nav">
+      <button id="calendar-back" type="button" aria-label="Mois précédent">‹</button>
+      <strong id="calendar-month"></strong>
+      <button id="calendar-forward" type="button" aria-label="Mois suivant">›</button>
+    </div>
+    <div class="calendar-grid" aria-label="Jours du mois">
+      <span>Lun.</span><span>Mar.</span><span>Mer.</span><span>Jeu.</span><span>Ven.</span><span>Sam.</span><span>Dim.</span>
+    </div>
+    <div class="calendar-grid" id="calendar-days"></div>
+    <div class="calendar-legend"><span><i class="calendar-dot pending-expense" aria-hidden="true"></i> Charge</span><span><i class="calendar-dot pending-income" aria-hidden="true"></i> Revenu</span><span><i class="calendar-dot settled" aria-hidden="true"></i> Confirmé</span></div>
+  </div>
+  <section class="panel">
+    <div class="section-head"><h2 id="calendar-agenda-title">Échéances du mois</h2><button id="calendar-all" type="button" hidden>Tout le mois</button></div>
+    <p id="calendar-totals"></p>
+    <div id="calendar-agenda" aria-live="polite"></div>
+  </section>
+</section>
+<section class="screen" id="operations-heading" data-screen hidden>
+  <div class="panel"><div class="section-head"><h2>Opérations</h2><div class="actions"><button id="pdf-import">Importer un relevé</button><button id="export" hidden>Exporter en CSV</button></div></div><div id="operation-filters" class="operation-filters" hidden>
+    <label>Rechercher<input id="operation-search" type="search" maxlength="100" placeholder="Libellé ou catégorie"></label>
+    <label>Type<select id="operation-type"><option value="">Tous</option><option value="expense">Dépenses</option><option value="income">Revenus</option></select></label>
+    <label>Catégorie<select id="operation-category"><option value="">Toutes</option></select></label>
+  </div>
+  <p class="filter-count" id="operation-count" role="status" hidden></p>
+  <div id="operations"></div></div>
+  <details class="panel categories-detail" id="categories-heading"><summary>Dépenses par catégorie</summary><div id="categories"></div></details>
+</section>
+<section class="screen" id="goals-heading" data-screen hidden>
+  <div class="panel goal-panel">
+    <div class="section-head"><h2>Mes projets</h2><button class="primary" id="goal-add">+ Projet</button></div>
+    <div id="goals-list" class="plan-list"></div>
+  </div>
+</section>
+<div id="sync-controls" class="foot" hidden>
+<span id="sync-status" role="status"></span>
+<button id="sync-retry" type="button" hidden>Réessayer</button>
+<button id="sync-import" type="button" hidden>Importer les données de cet appareil</button>
+</div><p id="status" role="status"></p></main>
+<dialog id="weekly-dialog" aria-labelledby="weekly-title">
+<form id="weekly-form">
+  <h2 id="weekly-title">Dépenses de la semaine</h2>
+  <label>Choisir une date dans la semaine<input id="weekly-date" type="date" min="1900-01-01" required></label>
+  <p id="weekly-period"></p>
+  <label>Total des dépenses courantes (€)<input id="weekly-amount" inputmode="decimal" maxlength="12" pattern="[0-9]+([.,][0-9]{1,2})?" placeholder="Ex. 70,50" required></label>
+  <p>Comptez seulement les dépenses de cette période que vous n’avez pas déjà saisies. Laissez de côté les charges suivies dans « À venir ».</p>
+  <p id="weekly-error" role="alert" hidden></p>
+  <div class="actions"><button type="button" id="weekly-cancel">Annuler</button><button class="primary" id="weekly-save">Enregistrer le total</button></div>
+</form>
+</dialog>
+<dialog id="pdf-dialog" class="pdf-import-dialog" aria-labelledby="pdf-title">
+  <h2 id="pdf-title">Importer un relevé PDF</h2>
+  <p>Choisissez le relevé téléchargé depuis votre banque. Le PDF reste sur cet appareil.</p>
+  <label>Relevé de compte (PDF)<input id="pdf-file" type="file" accept=".pdf,application/pdf"></label>
+  <label id="pdf-month-label" hidden>Mois de clôture du relevé<input id="pdf-month" type="month"></label>
+  <p id="pdf-status" role="status"></p>
+  <section id="pdf-review" hidden>
+    <div class="actions pdf-review-tools">
+      <label>Afficher<select id="pdf-review-filter"><option value="all">Toutes les lignes</option><option value="attention">À vérifier en priorité</option><option value="transfers">Virements</option></select></label>
+      <p class="pdf-note" id="pdf-review-count" role="status"></p>
+    </div>
+    <p class="pdf-note">La validation ajoute toutes les lignes cochées, même celles masquées par le filtre.</p>
+    <p id="pdf-review-empty" hidden>Aucune ligne à vérifier en priorité.</p>
+    <div id="pdf-rows"></div>
+  </section>
+  <div class="actions"><button id="pdf-close" type="button">Fermer</button><button id="pdf-save" type="button" class="primary" hidden>Ajouter les opérations cochées</button></div>
+</dialog>
+<dialog id="cap-dialog" aria-labelledby="cap-title"><form id="cap-form">
+  <h2 id="cap-title">Plafond du mois</h2>
+  <label>Budget maximal (€)<input id="cap-amount" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" maxlength="12" placeholder="Ex. 800" required></label>
+  <p id="cap-error" class="plan-error" role="alert" hidden></p>
+  <div class="actions"><button type="button" id="cap-remove" hidden>Retirer le plafond</button><button type="button" id="cap-cancel">Annuler</button><button class="primary">Enregistrer</button></div>
+</form></dialog>
+<dialog id="goal-dialog" aria-labelledby="goal-title"><form id="goal-form">
+  <h2 id="goal-title">Nouveau projet</h2>
+  <label>Nom du projet<input id="goal-name" maxlength="60" placeholder="Ex. Vacances" required></label>
+  <label>Objectif total (€)<input id="goal-target" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" maxlength="12" required></label>
+  <label>Déjà mis de côté (€)<input id="goal-saved" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" maxlength="12" placeholder="0"></label>
+  <label>À réserver chaque mois (€)<input id="goal-monthly" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" maxlength="12" placeholder="0"></label>
+  <label>Mois cible (facultatif)<input id="goal-deadline" type="month" min="1900-01" max="9999-12"></label>
+  <p>Cette réserve réduit le repère par jour. Pour éviter de compter la même somme deux fois, ne la saisissez pas aussi comme dépense.</p>
+  <p class="plan-error" id="goal-error" role="alert" hidden></p>
+  <div class="actions"><button type="button" id="goal-cancel">Annuler</button><button class="primary">Enregistrer</button></div>
+</form></dialog>
+<dialog id="dialog" aria-labelledby="form-title"><form id="form"><h2 id="form-title">Ajouter une opération</h2><label>Libellé<input name="description" maxlength="100" required placeholder="Ex. Courses"></label><div class="pair" id="amount-row"><label id="type-label">Type<select name="type"><option value="expense">Dépense</option><option value="income">Revenu</option></select></label><label>Montant (€)<input name="amount" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" maxlength="12" required placeholder="0,00"></label></div><div class="pair"><label>Catégorie<select name="category"></select></label><label>Date<input name="date" type="date" required min="1900-01-01" max="9999-12-31"></label></div><p id="form-error" role="alert" hidden></p><div class="actions"><button type="button" id="cancel">Annuler</button><button class="primary">Enregistrer</button></div></form></dialog>
+<dialog id="plan-dialog" aria-labelledby="plan-title"><form id="plan-form">
+<h2 id="plan-title"></h2>
+<label id="charge-label" hidden>Nom de la charge<input name="description" maxlength="100" placeholder="Ex. Loyer"></label>
+<label id="plan-category-label">Catégorie<select name="category" required></select></label>
+<div class="pair"><label>Montant (€)<input name="amount" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" maxlength="12" placeholder="0,00" required></label>
+<label id="charge-day" hidden><span id="plan-day-label">Jour du mois</span><input name="day" type="number" min="1" max="31" step="1" value="1"></label></div>
+<div id="envelope-suggestion" hidden>
+  <p id="envelope-suggestion-note"></p>
+  <button type="button" id="use-envelope-suggestion">Utiliser ce montant</button>
+</div>
+<p id="plan-error" class="plan-error" role="alert" hidden></p>
+<div class="actions"><button type="button" id="plan-cancel">Annuler</button><button class="primary">Enregistrer</button></div></form></dialog>
+<dialog id="space-dialog" aria-labelledby="space-title"><form id="space-form">
+<h2 id="space-title">Nouvel espace</h2>
+<label>Nom de l’espace<input name="name" maxlength="40" placeholder="Ex. Camille, Foyer, Vacances" required></label>
+<p id="space-error" class="plan-error" role="alert" hidden></p>
+<div class="actions"><button type="button" id="space-cancel">Annuler</button><button class="primary">Créer</button></div>
+</form></dialog>
+<script src="/budget-sync.js"></script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const month = byId('month');
+const weekDate = byId('week-date');
+const yearInput = byId('year');
+const periodKind = byId('period-kind');
+const monthCountInput = byId('month-count');
+const dialog = byId('dialog');
+const form = byId('form');
+const fields = form.elements;
+const status = byId('status');
+const formError = byId('form-error');
+const key = 'clair-budget-operations-v1';
+const planKey = 'clair-budget-planning-v1';
+const goalsKey = 'clair-budget-goals-v1';
+const capsKey = 'clair-budget-monthly-caps-v1';
+const spaceKey = 'clair-budget-spaces-v1';
+const activeSpaceKey = 'clair-budget-active-space-v1' + (budgetSync ? ':' + budgetSync.account : '');
+const defaultSpace = {id:'personal', name:'Personnel'};
+const spaceSelect = byId('space-select');
+const spaceForm = byId('space-form');
+const spaceDialog = byId('space-dialog');
+const spaceError = byId('space-error');
+let spaces = [defaultSpace];
+let activeSpace = defaultSpace.id;
+let goals = [];
+let goalsReady = true;
+let caps = [];
+let capsReady = true;
+let spacesReady = true;
+const planDialog = byId('plan-dialog');
+const planForm = byId('plan-form');
+const planFields = planForm.elements;
+const planError = byId('plan-error');
+const currency = new Intl.NumberFormat('fr-FR', {style:'currency', currency:'EUR'});
+const dateFormat = new Intl.DateTimeFormat('fr-FR', {day:'numeric', month:'short', year:'numeric'});
+const expenseColors = new Map([
+  ['Logement','#28664f'], ['Courses','#f2bf2e'], ['Transport','#4779be'],
+  ['Santé','#7755a6'], ['Aide à domicile','#845749'], ['Loisirs','#e77a52'], ['Abonnements','#218c93'],
+  ['Banque et frais bancaires','#415a83'], ['Assurances','#87527a'], ['Impôts et taxes','#996132'],
+  ['Énergie et eau','#498958'], ['Téléphone et Internet','#376bb0'], ['Vêtements','#a74f5d'],
+  ['Restaurants et sorties','#cb7744'], ['Vacances et voyages','#586bb4'], ['Animaux','#717d35'],
+  ['Éducation et enfants','#804cb0'], ['Cadeaux et dons','#ad5377'], ['Virements','#426d81'],
+  ['Amazon','#a75b1e'], ['Achats en ligne','#5467a6'], ['Maison et équipement','#527b72'],
+  ['Beauté et soins','#91609b'], ['Livres et presse','#86624c'], ['Retraits d’espèces','#5b6274'],
+  ['Autre','#b95d87']
+]);
+const groups = {
+  expense: [...expenseColors.keys()],
+  income: ['Salaire','Aides','Remboursement','Pension','Prime','Intérêts','Virements','Autre']
+};
+const now = new Date();
+const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(value => String(value).padStart(2,'0')).join('-');
+let selectedMonth = today.slice(0,7);
+let selectedWeekDate = today;
+let selectedYear = today.slice(0,4);
+let mode = 'month';
+let selectedMonthCount = 3;
+let viewingPlanning = false;
+const dayMs = 86400000;
+const utcDateFormat = new Intl.DateTimeFormat('fr-FR',{day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+const periodTitles = {week:'Dépenses de la semaine',month:'Dépenses du mois',months:'Dépenses sur la période',year:'Dépenses de l’année'};
+let records = [];
+let planning = {envelopes:[], charges:[], incomes:[]};
+let planReady = true;
+let planKind;
+let planEditing;
+let planMonth;
+let planTrigger;
+let editing = null;
+let formTrigger;
+let confirmingIncome;
+let suggestOperationCategory = false;
+let storageReady = true;
+function budgetKey(base) {
+  return activeSpace === defaultSpace.id ? base : base + ':' + activeSpace;
+}
+function loadBudget() {
+  records = [];
+  planning = {envelopes:[], charges:[], incomes:[]};
+  storageReady = planReady = true;
+  status.textContent = '';
+  try {
+    const saved = budgetSync ? JSON.stringify(budgetSync.collection('records:' + activeSpace)) :
+      localStorage.getItem(budgetKey(key));
+    if (saved) {
+      const data = JSON.parse(saved);
+      if (!Array.isArray(data)) throw new Error('Données illisibles');
+      records = data;
+    }
+  } catch {
+    storageReady = false;
+    status.textContent = 'Les opérations de cet espace sont inaccessibles.';
+  }
+  try {
+    const saved = budgetSync ? JSON.stringify({
+      envelopes:budgetSync.collection('envelopes:' + activeSpace),
+      charges:budgetSync.collection('charges:' + activeSpace),
+      incomes:budgetSync.collection('incomes:' + activeSpace)
+    }) : localStorage.getItem(budgetKey(planKey));
+    if (saved) {
+      const data = JSON.parse(saved);
+      if (!Array.isArray(data?.envelopes) || !Array.isArray(data?.charges)) throw new Error('Données illisibles');
+      planning = {...data,incomes:Array.isArray(data.incomes) ? data.incomes : []};
+    }
+  } catch {
+    planReady = false;
+    status.textContent = 'Les enveloppes et charges de cet espace sont inaccessibles.';
+  }
+  try {
+    goals = budgetSync ? budgetSync.collection('goals:' + activeSpace) :
+      JSON.parse(localStorage.getItem(budgetKey(goalsKey)) || '[]');
+    if (!Array.isArray(goals)) throw new Error('Données illisibles');
+    goalsReady = true;
+  } catch {
+    goals = [];
+    goalsReady = false;
+  }
+  try {
+    caps = budgetSync ? budgetSync.collection('caps:' + activeSpace) :
+      JSON.parse(localStorage.getItem(budgetKey(capsKey)) || '[]');
+    if (!Array.isArray(caps)) throw new Error('Données illisibles');
+    capsReady = true;
+  } catch {
+    caps = [];
+    capsReady = false;
+  }
+  byId('goal-add').disabled = !goalsReady;
+  byId('cap-edit').disabled = !capsReady;
+  byId('add').disabled = byId('add-income').disabled = byId('weekly-add').disabled = byId('pdf-import').disabled = !storageReady;
+  byId('envelope-add').disabled = byId('charge-add').disabled = byId('aah-add').disabled = !planReady;
+}
+function renderSpaces() {
+  spaceSelect.replaceChildren(...spaces.map(space => new Option(space.name,space.id)));
+  spaceSelect.value = activeSpace;
+  byId('space-add').disabled = !spacesReady;
+}
+function loadSpaces() {
+try {
+  const saved = budgetSync ? JSON.stringify(budgetSync.collection('spaces')) : localStorage.getItem(spaceKey);
+  if (saved) {
+    const data = JSON.parse(saved);
+    if (!Array.isArray(data) || data.some(item => typeof item?.id !== 'string' || typeof item?.name !== 'string')) {
+      throw new Error('Espaces illisibles');
+    }
+    spaces = [defaultSpace,...data.filter(item => item.id !== defaultSpace.id)];
+  }
+  const last = localStorage.getItem(activeSpaceKey);
+  activeSpace = spaces.some(space => space.id === last) ? last : defaultSpace.id;
+} catch {
+  spacesReady = false;
+}
+}
+loadSpaces();
+renderSpaces();
+loadBudget();
+if (!spacesReady && !status.textContent) status.textContent = 'Les espaces supplémentaires sont inaccessibles.';
+month.value = selectedMonth;
+weekDate.value = selectedWeekDate;
+yearInput.value = selectedYear;
+periodKind.value = mode;
+
+function element(tag, value, className) {
+  const node = document.createElement(tag);
+  if (value) node.textContent = value;
+  if (className) node.className = className;
+  return node;
+}
+function money(cents) {
+  return currency.format(cents / 100);
+}
+function weekStart(day) {
+  const stamp = Date.parse(day + 'T00:00:00Z');
+  const weekday = new Date(stamp).getUTCDay();
+  return stamp - ((weekday + 6) % 7) * dayMs;
+}
+const monthFormat = new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});
+function monthLabel(month) {
+  return monthFormat.format(Date.parse(month + '-01T00:00:00Z'));
+}
+function monthOffset(period, offset) {
+  const [year, monthNumber] = period.split('-').map(Number);
+  return new Date(Date.UTC(year,monthNumber - 1 + offset,1)).toISOString().slice(0,7);
+}
+function rangeStart() {
+  const start = monthOffset(selectedMonth,1 - selectedMonthCount);
+  return start < '1900-01' ? '1900-01' : start;
+}
+function dateInPeriod(day) {
+  if (mode === 'months') {
+    const period = day.slice(0,7);
+    return period >= rangeStart() && period <= selectedMonth;
+  }
+  if (mode === 'year') return day.slice(0,4) === selectedYear;
+  if (mode === 'month') return day.slice(0,7) === selectedMonth;
+  const start = weekStart(selectedWeekDate);
+  const stamp = Date.parse(day + 'T00:00:00Z');
+  return stamp >= start && stamp < start + 7 * dayMs;
+}
+function visibleRecords() {
+  return records.filter(record => dateInPeriod(record.date))
+    .sort((a,b) => b.date.localeCompare(a.date));
+}
+function updatePeriodControls() {
+  const kind = viewingPlanning ? 'month' : mode;
+  byId('period-kind-label').hidden = viewingPlanning;
+  for (const value of ['week','month','months','year']) {
+    byId('period-' + value + '-label').hidden = value !== kind && !(value === 'month' && kind === 'months');
+  }
+  byId('month-field-label').textContent = kind === 'months' ? 'Dernier mois' : 'Mois';
+  const caption = byId('period-caption');
+  caption.hidden = kind !== 'week' && kind !== 'months';
+  if (kind === 'week') {
+    const start = weekStart(selectedWeekDate);
+    caption.textContent = 'Du ' + utcDateFormat.format(start) + ' au ' + utcDateFormat.format(start + 6 * dayMs);
+  }
+  if (kind === 'months') caption.textContent = 'De ' + monthLabel(rangeStart()) + ' à ' + monthLabel(selectedMonth);
+  const current = byId('current-month');
+  current.hidden = kind === 'month' || kind === 'months' ? selectedMonth === today.slice(0,7) : dateInPeriod(today);
+  current.textContent = {week:'Cette semaine',month:'Ce mois-ci',months:'Jusqu’à ce mois-ci',year:'Cette année'}[kind];
+}
+function entryDate() {
+  if (viewingPlanning || mode === 'month') return selectedMonth === today.slice(0,7) ? today : selectedMonth + '-01';
+  if (dateInPeriod(today)) return today;
+  if (mode === 'year') return selectedYear + '-01-01';
+  if (mode === 'months') return selectedMonth + '-01';
+  return selectedWeekDate;
+}
+function periodExportKey() {
+  if (mode === 'year') return selectedYear;
+  if (mode === 'month') return selectedMonth;
+  if (mode === 'months') return rangeStart() + '-a-' + selectedMonth;
+  return 'semaine-' + new Date(weekStart(selectedWeekDate)).toISOString().slice(0,10);
+}
+function revealOperationDate(date) {
+  if (viewingPlanning || mode === 'month' || (mode === 'months' && !dateInPeriod(date))) {
+    month.value = selectedMonth = date.slice(0,7);
+  } else if (mode === 'year') {
+    yearInput.value = selectedYear = date.slice(0,4);
+  } else if (mode === 'week') {
+    weekDate.value = selectedWeekDate = date;
+  }
+}
+function save(next) {
+  try {
+    if (budgetSync) budgetSync.write([['records:' + activeSpace,records,next]]);
+    else localStorage.setItem(budgetKey(key), JSON.stringify(next));
+    records = next;
+    return true;
+  } catch {
+    return false;
+  }
+}
+const operationSearch = byId('operation-search');
+const operationType = byId('operation-type');
+const operationCategory = byId('operation-category');
+function searchable(value) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr');
+}
+function updateOperationCategories() {
+  const previous = operationCategory.value;
+  const labels = operationType.value ? [...groups[operationType.value]] : [...new Set([...groups.expense,...groups.income])];
+  labels.sort((a,b) => a.localeCompare(b,'fr'));
+  operationCategory.replaceChildren(new Option('Toutes',''),...labels.map(label => new Option(label,label)));
+  operationCategory.value = labels.includes(previous) ? previous : '';
+}
+function matchingOperations(rows) {
+  const query = searchable(operationSearch.value.trim());
+  return rows.filter(row => (!operationType.value || row.type === operationType.value) &&
+    (!operationCategory.value || row.category === operationCategory.value) &&
+    (!query || searchable(row.description + ' ' + row.category).includes(query)));
+}
+function renderOperations(allRows) {
+  const list = byId('operations');
+  list.replaceChildren();
+  const rows = matchingOperations(allRows);
+  const filtered = Boolean(operationSearch.value.trim() || operationType.value || operationCategory.value);
+  const count = byId('operation-count');
+  count.hidden = !filtered;
+  count.textContent = rows.length + ' sur ' + allRows.length + ' opérations';
+  byId('operation-filters').hidden = !allRows.length && !filtered;
+  byId('export').hidden = !rows.length;
+  for (const row of rows) {
+    const item = element('div',null,'item');
+    const info = element('div');
+    info.append(element('b', row.description), element('span', row.category + ' · ' + dateFormat.format(new Date(row.date + 'T12:00:00')), 'meta'));
+    const number = element('div',null,'amount');
+    number.append(element('div',(row.type === 'expense' ? '−' : '+') + money(row.cents),row.type));
+    const edit = element('button','Modifier');
+    edit.setAttribute('aria-label','Modifier ' + row.description);
+    edit.onclick = () => row.weeklyTotal ? openWeekly(row.date,edit) : openForm(row, row.type, edit);
+    const remove = element('button','Supprimer');
+    remove.setAttribute('aria-label','Supprimer ' + row.description);
+    remove.onclick = () => {
+      if (!confirm('Supprimer l’opération « ' + row.description + ' » ?')) return;
+      if (!save(records.filter(item => item.id !== row.id))) {
+        status.textContent = 'La suppression a échoué.';
+        return;
+      }
+      render();
+      byId('add').focus();
+      status.textContent = 'Opération supprimée.';
+    };
+    number.append(edit, ' ', remove);
+    item.append(info,number);
+    list.append(item);
+  }
+  if (!rows.length) {
+    const empty = element('div',null,'start');
+    if (filtered) {
+      empty.append(element('p','Aucune opération ne correspond aux filtres.'));
+    } else if (!records.length && storageReady) {
+      empty.append(element('strong','Ajoutez votre première opération'),
+        element('p','Commencez par un salaire, un loyer ou une dépense récente.'));
+    } else {
+      empty.append(element('p','Aucune opération pour cette période.'));
+    }
+    list.append(empty);
+  }
+}
+
+updateOperationCategories();
+operationSearch.oninput = () => renderOperations(visibleRecords());
+operationType.onchange = () => {
+  updateOperationCategories();
+  renderOperations(visibleRecords());
+};
+operationCategory.onchange = () => renderOperations(visibleRecords());
+function renderMonthlyHistory(rows) {
+  const history = byId('monthly-history');
+  history.hidden = mode !== 'months' && mode !== 'year';
+  if (history.hidden) return;
+  const start = mode === 'year' ? selectedYear + '-01' : rangeStart();
+  const end = mode === 'year' ? selectedYear + '-12' : selectedMonth;
+  const totals = new Map();
+  for (const row of rows) {
+    const period = row.date.slice(0,7);
+    totals.set(period,(totals.get(period) || 0) + (row.type === 'expense' ? row.cents : 0));
+  }
+  const list = byId('monthly-history-list');
+  list.replaceChildren();
+  for (let period = start; ; period = monthOffset(period,1)) {
+    const row = element('div');
+    row.append(element('dt',monthLabel(period)),element('dd',totals.has(period) ? money(totals.get(period)) : 'Aucune opération'));
+    list.append(row);
+    if (period === end) break;
+  }
+}
+function render() {
+  const rows = visibleRecords();
+  updatePeriodControls();
+  byId('expense-heading').textContent = periodTitles[mode];
+  const totals = {income:0, expense:0};
+  const breakdown = new Map();
+  const categories = byId('categories');
+  categories.replaceChildren();
+  for (const row of rows) {
+    totals[row.type] += row.cents;
+    if (row.type === 'expense') breakdown.set(row.category, (breakdown.get(row.category) || 0) + row.cents);
+  }
+  renderOperations(rows);
+  for (const [label, cents] of [...breakdown].sort((a,b) => b[1] - a[1])) {
+    const category = element('div',null,'category');
+    const caption = element('div');
+    caption.append(element('span',label),element('strong',money(cents)));
+    const track = element('div',null,'bar');
+    track.setAttribute('aria-hidden','true');
+    const fill = element('i');
+    fill.style.width = (100 * cents / totals.expense) + '%';
+    track.append(fill);
+    category.append(caption,track);
+    categories.append(category);
+  }
+  if (!breakdown.size) categories.append(element('p','Aucune dépense pour cette période.','empty'));
+  byId('income').textContent = money(totals.income);
+  byId('expense').textContent = money(totals.expense);
+  renderExpenseRing(breakdown, totals.expense);
+  renderMonthlyHistory(rows);
+  const balance = totals.income - totals.expense;
+  byId('balance').textContent = money(balance);
+  byId('balance').classList.toggle('negative', balance < 0);
+  byId('month-note').textContent = balance < 0 ? 'Vos dépenses dépassent vos revenus sur cette période.' : 'Revenus moins dépenses';
+  const monthlyRows = mode === 'month' ? rows : records.filter(row => row.date.slice(0,7) === selectedMonth);
+  const monthlySpending = new Map();
+  for (const row of monthlyRows) {
+    if (row.type === 'expense') monthlySpending.set(row.category,(monthlySpending.get(row.category) || 0) + row.cents);
+  }
+  renderPlanning(monthlyRows, monthlySpending);
+  renderGoals();
+  renderCap(monthlySpending);
+  renderSmartInsights(monthlyRows,monthlySpending);
+  renderCalendar(monthlyRows);
+}
+function updateCategories() {
+  fields.category.replaceChildren(...groups[fields.type.value].map(label => new Option(label,label)));
+}
+const weeklyDialog = byId('weekly-dialog');
+const weeklyDate = byId('weekly-date');
+const weeklyAmount = byId('weekly-amount');
+const weeklyError = byId('weekly-error');
+let weeklyTrigger;
+weeklyDate.max = today;
+
+function weeklySelection(day) {
+  const first = weekStart(day);
+  const month = day.slice(0,7);
+  const firstOfMonth = Date.parse(month + '-01T00:00:00Z');
+  const endOfMonth = Date.parse(chargeDate({day:31},month) + 'T00:00:00Z');
+  const start = Math.max(first,firstOfMonth);
+  const end = Math.min(first + 6 * dayMs,endOfMonth);
+  const monday = new Date(first).toISOString().slice(0,10);
+  return {id:'total-semaine-' + monday + '-' + month,start,end,split:start !== first || end !== first + 6 * dayMs};
+}
+function loadWeeklySelection() {
+  weeklyError.hidden = true;
+  if (!weeklyDate.value || !weeklyDate.validity.valid) return;
+  const {id,start,end,split} = weeklySelection(weeklyDate.value);
+  const existing = records.find(row => row.id === id);
+  byId('weekly-period').textContent = 'Du ' + utcDateFormat.format(start) + ' au ' +
+    utcDateFormat.format(end) + (split ? ' · Partie de la semaine dans ce mois' : '');
+  weeklyAmount.value = existing ? (existing.cents / 100).toFixed(2).replace('.',',') : '';
+  byId('weekly-save').textContent = existing ? 'Mettre à jour le total' : 'Enregistrer le total';
+}
+function openWeekly(day,trigger) {
+  if (!storageReady) return;
+  weeklyTrigger = trigger;
+  weeklyDate.value = day <= today ? day : today;
+  loadWeeklySelection();
+  weeklyDialog.showModal();
+  weeklyAmount.focus();
+}
+byId('weekly-add').onclick = () => openWeekly(entryDate(),byId('weekly-add'));
+byId('weekly-cancel').onclick = () => weeklyDialog.close();
+weeklyDate.onchange = loadWeeklySelection;
+weeklyDialog.addEventListener('close',() => {
+  (weeklyTrigger?.isConnected ? weeklyTrigger : byId('weekly-add')).focus();
+});
+byId('weekly-form').onsubmit = event => {
+  event.preventDefault();
+  const raw = weeklyAmount.value.trim();
+  const cents = toCents(raw);
+  if (!/^[0-9]+([.,][0-9]{1,2})?$/.test(raw) || !Number.isSafeInteger(cents) || cents <= 0 ||
+    !weeklyDate.value || !weeklyDate.validity.valid || weeklyDate.value > today) {
+    weeklyError.textContent = 'Choisissez une date passée ou aujourd’hui et saisissez un montant supérieur à zéro.';
+    weeklyError.hidden = false;
+    return;
+  }
+  const {id} = weeklySelection(weeklyDate.value);
+  const existing = records.find(row => row.id === id);
+  const date = existing?.date ?? weeklyDate.value;
+  const record = {id,weeklyTotal:true,date,cents,type:'expense',category:'Autre',description:'Dépenses de la semaine'};
+  const next = existing ? records.map(row => row.id === id ? record : row) : [...records,record];
+  if (!save(next)) {
+    weeklyError.textContent = 'L’enregistrement a échoué.';
+    weeklyError.hidden = false;
+    return;
+  }
+  revealOperationDate(date);
+  weeklyDialog.close();
+  render();
+  status.textContent = existing ? 'Total de la semaine mis à jour.' : 'Total de la semaine enregistré.';
+};
+
+const pdfDialog = byId('pdf-dialog');
+const pdfFile = byId('pdf-file');
+const pdfMonth = byId('pdf-month');
+const pdfStatus = byId('pdf-status');
+const pdfSave = byId('pdf-save');
+let pdfLoad = 0;
+let statementPages = null;
+let statementChoices = [];
+let statementParser;
+
+const pdfReviewFilter = byId('pdf-review-filter');
+function possibleInternalTransfer(description) {
+  const label = searchable(description).replace(/[^a-z0-9]+/g,' ');
+  return /\b(?:vir(?:ement)? interne|vir(?:ement)? (?:entre|de compte a) comptes?|entre vos comptes|vers votre (?:livret|compte epargne)|depuis votre (?:livret|compte epargne))\b/.test(label);
+}
+function updateReviewSummary() {
+  let selected = 0;
+  let attention = 0;
+  let visible = 0;
+  let unclassified = 0;
+  let transfers = 0;
+  for (const choice of statementChoices) {
+    const missingCategory = !choice.category.value;
+    const priority = choice.needsReview || missingCategory;
+    if (priority) attention += 1;
+    if (missingCategory) unclassified += 1;
+    if (choice.checked.checked && !missingCategory) selected += 1;
+    if (choice.transfer) transfers += 1;
+    choice.row.hidden = (pdfReviewFilter.value === 'attention' && !priority && !choice.keepVisible) ||
+      (pdfReviewFilter.value === 'transfers' && !choice.transfer);
+    if (!choice.row.hidden) visible += 1;
+  }
+  byId('pdf-review-count').textContent = selected + ' cochée(s) sur ' + statementChoices.length +
+    ' · ' + attention + ' à vérifier en priorité' + (unclassified ? ' · ' + unclassified + ' à classer' : '');
+  const empty = byId('pdf-review-empty');
+  empty.hidden = pdfReviewFilter.value === 'all' || visible > 0;
+  empty.textContent = pdfReviewFilter.value === 'transfers' ? 'Aucun virement dans ces lignes.' : 'Aucune ligne à vérifier en priorité.';
+  for (const option of pdfReviewFilter.options ?? []) {
+    if (option.value === 'transfers') option.textContent = 'Virements (' + transfers + ')';
+  }
+  pdfSave.textContent = selected === 1 ? 'Ajouter 1 opération' : 'Ajouter ' + selected + ' opérations';
+  pdfSave.disabled = selected === 0;
+}
+pdfReviewFilter.onchange = () => {
+  for (const choice of statementChoices) choice.keepVisible = false;
+  updateReviewSummary();
+};
+function clearStatementReview() {
+  statementChoices = [];
+  pdfReviewFilter.value = 'all';
+  byId('pdf-review').hidden = pdfSave.hidden = true;
+  byId('pdf-rows').replaceChildren();
+}
+function resetStatement() {
+  pdfLoad += 1;
+  pdfFile.value = pdfMonth.value = '';
+  statementPages = null;
+  pdfStatus.textContent = '';
+  byId('pdf-month-label').hidden = true;
+  clearStatementReview();
+}
+byId('pdf-import').onclick = () => {
+  resetStatement();
+  pdfDialog.showModal();
+};
+byId('pdf-close').onclick = () => pdfDialog.close();
+pdfDialog.addEventListener('close',resetStatement);
+pdfFile.onchange = async () => {
+  const request = ++pdfLoad;
+  const file = pdfFile.files[0];
+  statementPages = null;
+  clearStatementReview();
+  if (!file) return;
+  if (file.size > 12 * 1024 * 1024) {
+    pdfStatus.textContent = 'Choisissez un relevé PDF de 12 Mo maximum.';
+    return;
+  }
+  pdfStatus.textContent = 'Lecture du relevé…';
+  let task;
+  try {
+    const [pdfjs,parser,data] = await Promise.all([
+      import('/pdf.min.mjs'),import('/statement.mjs'),file.arrayBuffer()
+    ]);
+    if (request !== pdfLoad) return;
+    pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+    task = pdfjs.getDocument({data,stopAtErrors:true,isEvalSupported:false,useWasm:false,
+      disableFontFace:true,useSystemFonts:false,enableXfa:false,useWorkerFetch:false});
+    const pdf = await task.promise;
+    if (pdf.numPages > 30) throw new RangeError();
+    const pages = [];
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+      if (request !== pdfLoad) return;
+      const page = await pdf.getPage(pageNumber);
+      pages.push((await page.getTextContent()).items);
+      page.cleanup();
+    }
+    if (request !== pdfLoad) return;
+    statementParser = parser.parseStatement;
+    statementPages = pages;
+    await reviewStatement(request);
+  } catch (error) {
+    if (request === pdfLoad) pdfStatus.textContent = error?.name === 'PasswordException' ?
+      'Ce PDF est protégé. Choisissez un relevé PDF sans mot de passe.' :
+      error instanceof RangeError ? 'Choisissez un relevé de 30 pages maximum.' :
+      'Ce PDF n’a pas pu être lu. Essayez le relevé téléchargé depuis votre banque.';
+  } finally {
+    if (task) await task.destroy().catch(() => {});
+  }
+};
+pdfMonth.onchange = () => {
+  if (!statementPages) return;
+  const request = ++pdfLoad;
+  void reviewStatement(request).catch(() => {
+    if (request === pdfLoad) pdfStatus.textContent = 'Le relevé n’a pas pu être analysé.';
+  });
+};
+const statementCategories = {
+  income: [
+    ['Aides',/\b(?:caf|aah|allocations? familiales?)\b/],
+    ['Salaire',/\b(?:salaire|paie|payroll)\b/],
+    ['Pension',/\b(?:pension|retraite|carsat)\b/],
+    ['Remboursement',/\b(?:remboursement|remb|cpam)\b/],
+    ['Prime',/\b(?:prime de|prime exceptionnelle)\b/],
+    ['Intérêts',/\b(?:interets crediteurs|interets livret)\b/]
+  ],
+  expense: [
+    ['Banque et frais bancaires',/\b(?:frais bancaires|frais de compte|banque|tenue (?:de |du )?compte|cotis(?:ation)? (?:carte|bancaire)|commission (?:d intervention|bancaire)|agios|frais (?:de )?(?:rejet|virement|carte)|cotis(?:ation)? (?:compte|service bancaire))\b/],
+    ['Impôts et taxes',/\b(?:dgfip|tresor public|impot|impots|taxe fonciere)\b/],
+    ['Assurances',/\b(?:assurance|assurances|maif|macif|maaf|matmut|allianz|pacifica|axa|gmf|generali)\b/],
+    ['Aide à domicile',/\b(?:aide(?:s)? (?:a )?domicile|aide(?:s)? menagere(?:s)?|auxiliaire(?:s)? de vie|a d m r|admr)\b/],
+    ['Santé',/\b(?:pharmacie|parapharmacie|mutuelle|hopital|laboratoire medical|medecin|dentiste|opticien)\b/],
+    ['Énergie et eau',/\b(?:edf|engie|enedis|veolia|totalenergies electricite|elec?tricite|facture d eau|eau potable|gaz naturel|facture (?:de )?gaz)\b/],
+    ['Téléphone et Internet',/\b(?:forfait (?:mobile|telephonique)|telephone|internet|orange|sfr|bouygues telecom|free mobile|freebox|sosh|red by sfr)\b/],
+    ['Logement',/\b(?:loyer|bailleur|habitat social|charges locatives|credit immobilier|syndic)\b/],
+    ['Courses',/\b(?:courses|supermarche|carrefour|leclerc|intermarche|lidl|aldi|auchan|monoprix|super u|hyper u|biocoop|picard|netto|franprix)\b/],
+    ['Amazon',/\b(?:amazon|amzn|amz marketplace|amz prime)\b/],
+    ['Achats en ligne',/\b(?:ebay|aliexpress|temu|cdiscount|rakuten|etsy|manomano)\b/],
+    ['Maison et équipement',/\b(?:ikea|leroy merlin|castorama|brico depot|boulanger|darty|conforama|maisons du monde|equipement maison|bricolage)\b/],
+    ['Beauté et soins',/\b(?:coiffeur|coiffure|barbier|sephora|nocibe|institut de beaute|yves rocher)\b/],
+    ['Livres et presse',/\b(?:librairie|presse tabac|maison de la presse|kiosque presse)\b/],
+    ['Retraits d’espèces',/\b(?:ret(?:rait)? dab|retrait (?:d )?especes|retrait distributeur|ret dab)\b/],
+    ['Transport',/\b(?:transport|sncf|ratp|navigo|ouigo|essence|station service|autoroute|parking|peage)\b/],
+    ['Restaurants et sorties',/\b(?:restaurant|resto|brasserie|pizzeria|uber eats|deliveroo|mc ?donald|burger king)\b/],
+    ['Abonnements',/\b(?:abonnement|netflix|spotify|deezer|disney plus|canal plus)\b/],
+    ['Vêtements',/\b(?:vetements|chaussures|zara|primark|kiabi|uniqlo|h m)\b/],
+    ['Vacances et voyages',/\b(?:vacances|voyage|hotel|airbnb|air france|booking com|camping)\b/],
+    ['Animaux',/\b(?:veterinaire|animalerie|maxi zoo|zooplus|croquettes)\b/],
+    ['Éducation et enfants',/\b(?:creche|cantine|ecole|fournitures scolaires|centre de loisirs|garderie)\b/],
+    ['Cadeaux et dons',/\b(?:cadeau|cadeaux|don association|don caritatif)\b/],
+    ['Loisirs',/\b(?:cinema|ugc|pathe|theatre|musee)\b/]
+  ]
+};
+function statementLabel(description) {
+  return searchable(description)
+    .replace(/[^a-z0-9]+/g,' ')
+    .trim()
+    .replace(/^(?:(?:paiement|achat) (?:par )?carte|carte|cb|prelevement(?: sepa)?|prlv(?: sepa)?|virement(?: sepa)?|vir(?: sepa)?)\b\s*/, '')
+    .replace(/^(?:\d{1,2} \d{1,2}(?: \d{4})? )/, '')
+    .trim();
+}
+function guessedCategory(type,label) {
+  const exact = groups[type].find(category => statementLabel(category) === label);
+  if (exact) return exact;
+  return statementCategories[type].find(([,pattern]) => pattern.test(label))?.[0] ?? 'Autre';
+}
+function isStatementTransfer(description) {
+  return /^\s*(?:vir(?:ement)?s?|vrt|vrst)(?=\s|[.:-]|$)/.test(searchable(description));
+}
+function statementMatchKey(description) {
+  if (!isStatementTransfer(description)) return statementLabel(description);
+  return searchable(description)
+    .replace(/[^a-z0-9]+/g,' ')
+    .trim()
+    .replace(/^(?:vir(?:ement)?s?|vrt|vrst)\b\s*/, '')
+    .replace(/^(?:(?:sepa|inst|instantane|permanent|ponctuel|recu|emis|faveur|de|du|vers)\b\s*)+/, '')
+    .replace(/\b(?:ref|reference|identifiant|id operation)\s+[a-z0-9-]+(?:\s+[a-z0-9-]+)*$/, '')
+    .replace(/(?:\s+\d{6,})+$/, '')
+    .replace(/^(?:mme|mr|monsieur|madame)\s+/, '')
+    .trim();
+}
+function statementSuggestion(operation) {
+  const transfer = isStatementTransfer(operation.description);
+  const label = statementMatchKey(operation.description);
+  const fallback = transfer ? 'Virements' : 'Autre';
+  if (!/[a-z]{3}/.test(label) || /^(?:virement|sepa|instantane|permanent|recu|emis|inconnu)$/.test(label)) {
+    return {category:fallback,reused:false};
+  }
+  const recent = records.filter(row => row.type === operation.type && row.category !== 'Autre' &&
+      groups[row.type].includes(row.category) && statementMatchKey(row.description) === label)
+    .sort((a,b) => (b.categoryReviewedAt ?? '').localeCompare(a.categoryReviewedAt ?? '') ||
+      b.date.localeCompare(a.date))[0];
+  if (recent) return {category:recent.category,reused:true};
+  const suggested = guessedCategory(operation.type,label);
+  return {category:suggested === 'Autre' ? fallback : suggested,reused:false};
+}
+function statementCategory(operation) {
+  return statementSuggestion(operation).category;
+}
+async function reviewStatement(request) {
+  clearStatementReview();
+  const {operations,needsMonth,skipped,hasText,headersFound} = statementParser(statementPages,pdfMonth.value);
+  if (needsMonth) byId('pdf-month-label').hidden = false;
+  if (needsMonth && !pdfMonth.value) {
+    pdfStatus.textContent = 'Certaines dates sont sans année. Indiquez le mois et l’année de clôture du relevé.';
+    return;
+  }
+  if (!operations.length) {
+    pdfStatus.textContent = !hasText ? 'Ce PDF contient une image sans texte sélectionnable. La lecture des scans n’est pas disponible.' :
+      !headersFound ? 'Le texte du PDF est lisible, mais les colonnes Débit et Crédit n’ont pas été repérées. Vérifiez que le fichier affiche le détail des opérations.' :
+      'Les colonnes ont été repérées, mais les dates ou les montants n’ont pas pu être associés aux lignes. Aucune opération n’a été ajoutée.';
+    return;
+  }
+  if (operations.length > 300) {
+    pdfStatus.textContent = 'Le relevé contient plus de 300 lignes reconnues. Choisissez un relevé plus court.';
+    return;
+  }
+  const occurrences = new Map();
+  const choices = await Promise.all(operations.map(async operation => {
+    const key = JSON.stringify([operation.date,operation.type,operation.cents,operation.description]);
+    const occurrence = (occurrences.get(key) ?? 0) + 1;
+    occurrences.set(key,occurrence);
+    const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key + ':' + occurrence));
+    const hash = Array.from(new Uint8Array(digest).slice(0,20),byte=>byte.toString(16).padStart(2,'0')).join('');
+    return {...operation,id:'releve-' + hash};
+  }));
+  if (request !== pdfLoad) return;
+  const rows = byId('pdf-rows');
+  let duplicates = 0;
+  for (const operation of choices) {
+    if (records.some(row => row.id === operation.id)) {
+      duplicates += 1;
+      continue;
+    }
+    const period = operation.date.slice(0,7);
+    const duplicate = records.some(row => row.type === operation.type && row.cents === operation.cents &&
+      (row.date === operation.date || ((row.chargeId || row.plannedIncomeId) && row.date.slice(0,7) === period)));
+    const expected = (operation.type === 'expense' ? planning.charges : planning.incomes)
+      .some(item => item.cents === operation.cents && plannedForMonth(item,period));
+    const internal = possibleInternalTransfer(operation.description);
+    const needsReview = duplicate || expected || internal;
+    const row = element('div',null,'pdf-row');
+    const selectLabel = element('label');
+    const checked = element('input');
+    checked.type = 'checkbox';
+    checked.checked = !needsReview;
+    checked.onchange = updateReviewSummary;
+    selectLabel.append(checked,element('strong',operation.description));
+    row.append(selectLabel,element('p',dateFormat.format(new Date(operation.date+'T12:00:00')) + ' · ' +
+      (operation.type === 'expense' ? 'Débit ' : 'Crédit ') + money(operation.cents),'meta'));
+    if (needsReview) row.append(element('p',internal ? 'Virement entre vos comptes possible.' :
+      duplicate ? 'Doublon possible.' : 'Montant identique à une opération prévue dans « À venir ».','pdf-note'));
+    const {category:suggested,reused} = statementSuggestion(operation);
+    const categoryLabel = element('label',reused ? 'Catégorie déjà utilisée' : suggested === 'Autre' ? 'Catégorie' : 'Catégorie proposée');
+    const category = element('select');
+    category.replaceChildren(new Option('Choisir une catégorie',''),...groups[operation.type].map(label => new Option(label,label)));
+    category.value = suggested === 'Autre' ? '' : suggested;
+    checked.disabled = !category.value;
+    if (checked.disabled) checked.checked = false;
+    categoryLabel.append(category);
+    row.append(categoryLabel);
+    rows.append(row);
+    const label = statementMatchKey(operation.description);
+    statementChoices.push({operation,checked,category,row,needsReview,transfer:isStatementTransfer(operation.description),classified:Boolean(category.value),group:/[a-z]{3}/.test(label) ? operation.type + ':' + label : ''});
+  }
+  const groupsByLabel = new Map();
+  for (const choice of statementChoices) {
+    if (!choice.group) continue;
+    if (!groupsByLabel.has(choice.group)) groupsByLabel.set(choice.group,[]);
+    groupsByLabel.get(choice.group).push(choice);
+  }
+  function applyCategory(choice) {
+    const hasCategory = Boolean(choice.category.value);
+    choice.checked.disabled = !hasCategory;
+    if (!hasCategory) choice.checked.checked = false;
+    else if (!choice.classified && !choice.needsReview) choice.checked.checked = true;
+    choice.classified = hasCategory;
+    const button = choice.row.querySelector('button');
+    if (button) button.hidden = !hasCategory;
+  }
+  for (const choice of statementChoices) {
+    const peers = groupsByLabel.get(choice.group) ?? [];
+    const assign = peers.length > 1 ? planButton('Même catégorie pour ces ' + peers.length + ' lignes',() => {
+      for (const peer of peers) {
+        peer.category.value = choice.category.value;
+        applyCategory(peer);
+      }
+      updateReviewSummary();
+    }) : null;
+    if (assign) {
+      assign.hidden = !choice.category.value;
+      choice.row.append(assign);
+    }
+    choice.category.onchange = () => {
+      choice.keepVisible = true;
+      applyCategory(choice);
+      updateReviewSummary();
+    };
+  }
+  pdfReviewFilter.value = statementChoices.some(choice=>choice.needsReview || !choice.category.value) ? 'attention' : 'all';
+  updateReviewSummary();
+  const counts = [statementChoices.length + ' nouvelle(s) ligne(s)'];
+  if (duplicates) counts.push(duplicates + ' déjà importée(s)');
+  if (skipped) counts.push(skipped + ' ligne(s) reconnue(s) partiellement et écartée(s)');
+  pdfStatus.textContent = counts.join(' · ') + '.';
+  byId('pdf-review').hidden = pdfSave.hidden = !statementChoices.length;
+}
+pdfSave.onclick = () => {
+  const existing = new Set(records.map(row=>row.id));
+  const categoryReviewedAt = new Date().toISOString();
+  const selected = statementChoices.filter(({operation,checked,category})=>checked.checked && category.value && !existing.has(operation.id))
+    .map(({operation,category})=>({...operation,category:category.value,categoryReviewedAt}));
+  if (!selected.length) {
+    pdfStatus.textContent = 'Cochez les opérations à ajouter.';
+    return;
+  }
+  if (!save([...records,...selected])) {
+    pdfStatus.textContent = 'L’enregistrement a échoué.';
+    return;
+  }
+  const latest = selected.map(row=>row.date).sort().at(-1);
+  revealOperationDate(latest);
+  pdfDialog.close();
+  render();
+  status.textContent = selected.length + ' opération(s) ajoutée(s).';
+};
+
+function openForm(row, type, trigger) {
+  if (!storageReady) return;
+  editing = row?.id ?? null;
+  confirmingIncome = editing ? null : row?.plannedIncomeId;
+  suggestOperationCategory = !row;
+  formTrigger = trigger;
+  form.reset();
+  formError.hidden = true;
+  byId('form-title').textContent = editing ? 'Modifier l’opération' : confirmingIncome ? 'Confirmer le versement reçu' :
+    (type === 'income' ? 'Ajouter un revenu' : 'Ajouter une dépense');
+  const editableType = Boolean(editing && !row.plannedIncomeId && !row.chargeId);
+  byId('type-label').hidden = !editableType;
+  byId('amount-row').classList.toggle('pair',editableType);
+  fields.type.value = type;
+  fields.description.placeholder = type === 'income' ? 'Ex. Salaire' : 'Ex. Courses';
+  updateCategories();
+  fields.category.value = row?.category ?? 'Autre';
+  fields.description.value = row?.description ?? '';
+  fields.amount.value = row ? (row.cents / 100).toFixed(2).replace('.',',') : '';
+  const lockedMonth = confirmingIncome ? selectedMonth : row?.plannedIncomeId || row?.chargeId ? row.date.slice(0,7) : null;
+  fields.date.min = lockedMonth ? lockedMonth + '-01' : '1900-01-01';
+  const latestDate = lockedMonth ? chargeDate({day:31},lockedMonth) : '9999-12-31';
+  fields.date.max = confirmingIncome && today < latestDate ? today : latestDate;
+  fields.date.value = row?.date ?? entryDate();
+  dialog.showModal();
+  (confirmingIncome ? fields.amount : fields.description).focus();
+}
+month.onchange = () => {
+  if (!month.validity.valid || !month.value) {
+    month.value = selectedMonth;
+    return;
+  }
+  selectedMonth = month.value;
+  render();
+};
+function updateOperationSuggestion() {
+  if (!suggestOperationCategory) return;
+  fields.category.value = statementCategory({type:fields.type.value, description:fields.description.value});
+}
+fields.type.onchange = () => {
+  updateCategories();
+  updateOperationSuggestion();
+};
+fields.description.oninput = updateOperationSuggestion;
+fields.category.onchange = () => { suggestOperationCategory = false; };
+weekDate.onchange = () => {
+  if (weekDate.validity.valid && weekDate.value) selectedWeekDate = weekDate.value;
+  else weekDate.value = selectedWeekDate;
+  render();
+};
+yearInput.onchange = () => {
+  if (yearInput.validity.valid && yearInput.value) selectedYear = String(yearInput.valueAsNumber);
+  else yearInput.value = selectedYear;
+  render();
+};
+monthCountInput.onchange = () => {
+  const count = monthCountInput.valueAsNumber;
+  if (Number.isInteger(count) && count >= 2 && count <= 36) selectedMonthCount = count;
+  else monthCountInput.value = String(selectedMonthCount);
+  render();
+};
+periodKind.onchange = () => {
+  mode = periodKind.value;
+  render();
+};
+byId('current-month').onclick = () => {
+  const kind = viewingPlanning ? 'month' : mode;
+  const control = {week:weekDate, month, months:month, year:yearInput}[kind];
+  if (kind === 'week') control.value = selectedWeekDate = today;
+  else if (kind === 'year') control.value = selectedYear = today.slice(0,4);
+  else control.value = selectedMonth = today.slice(0,7);
+  render();
+  control.focus();
+};
+for (const [id, type] of [['add','expense'], ['add-income','income']]) {
+  const button = byId(id);
+  button.onclick = () => openForm(null,type,button);
+}
+dialog.addEventListener('close', () => {
+  if (formTrigger?.isConnected) formTrigger.focus();
+  else byId('add').focus();
+});
+byId('cancel').onclick = () => dialog.close();
+form.onsubmit = event => {
+  event.preventDefault();
+  const description = fields.description.value.trim();
+  const cents = toCents(fields.amount.value);
+  if (!description || !Number.isSafeInteger(cents) || cents <= 0) {
+    formError.textContent = 'Saisissez un libellé et un montant supérieur à zéro.';
+    formError.hidden = false;
+    return;
+  }
+  const previous = records.find(row => row.id === editing);
+  const period = fields.date.value.slice(0,7);
+  const id = editing ?? (confirmingIncome ? 'aah-' + confirmingIncome + '-' + period : newId());
+  if (confirmingIncome && (period !== selectedMonth || fields.date.value > today ||
+    records.some(row => row.plannedIncomeId === confirmingIncome && row.date.slice(0,7) === period))) {
+    formError.textContent = 'Vérifiez que le versement a été reçu ce mois-ci et que vous ne l’avez pas déjà confirmé.';
+    formError.hidden = false;
+    return;
+  }
+  const linkedCharge = previous?.chargeId;
+  if (linkedCharge && fields.type.value === 'expense' && records.some(row => row.id !== id && row.type === 'expense' &&
+    row.chargeId === linkedCharge && row.date.slice(0,7) === fields.date.value.slice(0,7))) {
+    formError.textContent = 'Cette charge est déjà payée pour le mois choisi.';
+    formError.hidden = false;
+    return;
+  }
+  const record = {...previous, ...(confirmingIncome ? {plannedIncomeId:confirmingIncome} : {}), id, description, cents, type:fields.type.value, category:fields.category.value, date:fields.date.value};
+  if (!previous || previous.category !== record.category) record.categoryReviewedAt = new Date().toISOString();
+  const next = editing ? records.map(row => row.id === id ? record : row) : [...records,record];
+  if (!save(next)) {
+    formError.textContent = 'L’enregistrement a échoué. Les opérations existantes sont conservées.';
+    formError.hidden = false;
+    return;
+  }
+  revealOperationDate(record.date);
+  dialog.close();
+  render();
+  status.textContent = editing ? 'Opération modifiée.' : confirmingIncome ? 'Versement confirmé.' : 'Opération ajoutée.';
+};
+function csvText(value) {
+  const sanitized = /^[\s]*[=+@-]|^[\t\r\n]/.test(value) ? "'" + value : value;
+  return '"' + sanitized.replaceAll('"','""') + '"';
+}
+byId('export').onclick = () => {
+  const lines = matchingOperations(visibleRecords()).map(row => [
+    row.date, csvText(row.description), row.type === 'income' ? 'Revenu' : 'Dépense',
+    csvText(row.category), ((row.type === 'expense' ? -row.cents : row.cents)/100).toFixed(2).replace('.',',')
+  ].join(';'));
+  const blob = new Blob(['\uFEFF' + ['Date;Libellé;Type;Catégorie;Montant (EUR)',...lines].join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const link = element('a');
+  link.href = url;
+  const name = spaces.find(space => space.id === activeSpace).name;
+  const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  link.download = ['budget', slug, periodExportKey()].filter(Boolean).join('-') + '.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  status.textContent = 'Export de la période lancé.';
+};
+function renderExpenseRing(breakdown, total) {
+  const ring = byId('expense-ring');
+  const legend = byId('ring-legend');
+  legend.replaceChildren();
+  byId('ring-empty').hidden = total > 0;
+  if (!total) {
+    ring.style.removeProperty('--ring');
+    return;
+  }
+  let runningTotal = 0;
+  const segments = [];
+  const sorted = [...breakdown].sort((a,b) => b[1] - a[1]);
+  for (const [label, cents] of sorted) {
+    const color = expenseColors.get(label) ?? '#51655e';
+    const start = runningTotal / total;
+    runningTotal += cents;
+    segments.push(color + ' ' + start + 'turn ' + runningTotal / total + 'turn');
+    const item = element('li');
+    const swatch = element('span',null,'swatch');
+    swatch.setAttribute('aria-hidden','true');
+    swatch.style.setProperty('--segment',color);
+    item.append(swatch,element('span',label,'category-name'),element('b',money(cents)));
+    legend.append(item);
+  }
+  ring.style.setProperty('--ring','conic-gradient(' + segments.join(', ') + ')');
+}
+
+const screens = [...document.querySelectorAll('[data-screen]')];
+const navigation = [...document.querySelectorAll('.page-nav a')];
+function showScreen() {
+  const requested = location.hash.slice(1);
+  const target = requested === 'categories-heading' ? 'operations-heading' :
+    (screens.some(screen => screen.id === requested) ? requested : 'budget');
+  for (const screen of screens) screen.hidden = screen.id !== target;
+  for (const link of navigation) {
+    if (link.hash === '#' + target) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  if (requested === 'categories-heading') byId('categories-heading').open = true;
+  viewingPlanning = ['envelope-heading','charge-heading','calendar-heading'].includes(target);
+  updatePeriodControls();
+}
+window.addEventListener('hashchange',showScreen);
+showScreen();
+function newId() {
+  return globalThis.crypto?.randomUUID?.() || Date.now() + '-' + Math.random();
+}
+function toCents(value) {
+  const [whole, fraction = ''] = value.split(/[.,]/);
+  return Number(whole) * 100 + Number(fraction.padEnd(2,'0'));
+}
+function savePlanning(next) {
+  try {
+    if (budgetSync) budgetSync.write([
+      ['envelopes:' + activeSpace,planning.envelopes,next.envelopes],
+      ['charges:' + activeSpace,planning.charges,next.charges],
+      ['incomes:' + activeSpace,planning.incomes,next.incomes]
+    ]);
+    else localStorage.setItem(budgetKey(planKey), JSON.stringify(next));
+    planning = next;
+    return true;
+  } catch {
+    return false;
+  }
+}
+function planButton(label, action, disabled = false) {
+  const button = element('button',label);
+  button.type = 'button';
+  button.disabled = disabled;
+  button.onclick = () => action(button);
+  return button;
+}
+const chargeDrafts = new Map();
+function chargeConfirmation(charge, period) {
+  const operationId = 'charge-' + charge.id + '-' + period;
+  const draftKey = activeSpace + ':' + operationId;
+  const form = element('form',null,'charge-confirm');
+  const controls = element('div',null,'charge-confirm-fields');
+  const label = element('label','Montant payé (€)');
+  const input = element('input');
+  input.inputMode = 'decimal';
+  input.maxLength = 12;
+  input.required = true;
+  input.pattern = '[0-9]+([.,][0-9]{1,2})?';
+  input.value = chargeDrafts.get(draftKey) ?? (charge.cents / 100).toFixed(2).replace('.',',');
+  input.oninput = () => { chargeDrafts.set(draftKey,input.value); error.hidden = true; };
+  label.append(input);
+  const confirmButton = element('button','Confirmer le paiement','primary');
+  confirmButton.setAttribute('aria-label','Confirmer le paiement de ' + charge.description);
+  const error = element('p',null,'plan-error');
+  error.setAttribute('role','alert');
+  error.hidden = true;
+  controls.append(label,confirmButton);
+  form.append(controls,error);
+  form.onsubmit = event => {
+    event.preventDefault();
+    const raw = input.value.trim();
+    const cents = toCents(raw);
+    if (!/^[0-9]+([.,][0-9]{1,2})?$/.test(raw) || !Number.isSafeInteger(cents) || cents <= 0) {
+      error.textContent = 'Saisissez un montant supérieur à zéro.';
+      error.hidden = false;
+      input.focus();
+      return;
+    }
+    if (records.some(row => row.chargeId === charge.id && row.type === 'expense' && row.date.slice(0,7) === period)) {
+      render();
+      status.textContent = 'Ce paiement est déjà enregistré.';
+      return;
+    }
+    const date = period === today.slice(0,7) ? today : chargeDate(charge,period);
+    const record = {id:operationId,description:charge.description,type:'expense',category:charge.category,cents,date,chargeId:charge.id};
+    if (!save([...records,record])) {
+      error.textContent = 'L’enregistrement a échoué. Réessayez.';
+      error.hidden = false;
+      return;
+    }
+    chargeDrafts.delete(draftKey);
+    render();
+    byId('charge-add').focus();
+    status.textContent = 'Paiement enregistré pour « ' + charge.description + ' ».';
+  };
+  return form;
+}
+function renderPlanning(rows, spending) {
+  const envelopes = byId('envelopes');
+  const charges = byId('charges');
+  envelopes.replaceChildren();
+  charges.replaceChildren();
+  let outstanding = 0;
+  let chargeCount = 0;
+  for (const envelope of planning.envelopes.filter(item => item.month === selectedMonth)) {
+    const spent = spending.get(envelope.category) || 0;
+    const remaining = envelope.cents - spent;
+    const row = element('div',null,'plan-row');
+    const title = element('div',null,'plan-title');
+    title.append(element('strong',envelope.category),element('span',money(envelope.cents)));
+    const track = element('div',null,'bar');
+    track.setAttribute('aria-hidden','true');
+    const fill = element('i',null,remaining < 0 ? 'over' : '');
+    fill.style.width = Math.min(100,spent * 100 / envelope.cents) + '%';
+    track.append(fill);
+    const caption = element('p', money(spent) + ' dépensés · ' +
+      (remaining < 0 ? money(-remaining) + ' de dépassement' : money(remaining) + ' restants'), 'plan-meta');
+    const actions = element('div',null,'plan-actions');
+    actions.append(planButton('Modifier',button => openPlan('envelopes',envelope,button)),
+      planButton('Supprimer',() => removePlan('envelopes',envelope)));
+    row.append(title,track,caption);
+    if (remaining > 0 && spent * 5 >= envelope.cents * 4) {
+      row.append(element('p','Limite bientôt atteinte','plan-meta plan-alert'));
+    }
+    row.append(actions);
+    envelopes.append(row);
+  }
+  for (const charge of planning.charges.filter(item => item.start <= selectedMonth && (!item.end || item.end > selectedMonth))) {
+    chargeCount += 1;
+    const paid = rows.find(row => row.chargeId === charge.id && row.type === 'expense');
+    if (!paid) outstanding += charge.cents;
+    const row = element('div',null,'plan-row');
+    const title = element('div',null,'plan-title');
+    title.append(element('strong',charge.description),element('span',money(paid?.cents ?? charge.cents)));
+    const due = chargeDate(charge,selectedMonth);
+    const caption = element('p', charge.category + ' · ' + (paid ?
+      'Payée le ' + dateFormat.format(new Date(paid.date + 'T12:00:00')) :
+      'À payer · échéance le ' + dateFormat.format(new Date(due + 'T12:00:00'))), 'plan-meta');
+    const actions = element('div',null,'plan-actions');
+    actions.append(planButton('Modifier',button => openPlan('charges',charge,button)),
+      planButton('Arrêter',() => removePlan('charges',charge)));
+    row.append(title,caption);
+    if (!paid && selectedMonth <= today.slice(0,7) && storageReady) {
+      row.append(chargeConfirmation(charge,selectedMonth));
+    }
+    row.append(actions);
+    charges.append(row);
+  }
+  if (!envelopes.childElementCount) envelopes.append(element('p','Ajoutez une enveloppe pour fixer une limite par catégorie.','plan-meta'));
+  if (!charges.childElementCount) charges.append(element('p','Ajoutez vos charges régulières, comme le loyer ou un abonnement.','plan-meta'));
+  const summary = byId('charge-summary');
+  summary.hidden = !chargeCount;
+  summary.textContent = outstanding ? money(outstanding) + ' à payer ce mois-ci.' : 'Toutes les charges du mois sont payées.';
+  renderAvailableBudget(rows, outstanding);
+  renderPlannedIncome(rows);
+  const overview = byId('overview-note');
+  overview.hidden = mode === 'month' || Boolean(records.length);
+  overview.textContent = 'Commencez par ajouter une dépense ou un revenu.';
+}
+function plannedForMonth(item, period) {
+  return item.start <= period && (!item.end || item.end > period);
+}
+function renderPlannedIncome(rows) {
+  const list = byId('planned-incomes');
+  list.replaceChildren();
+  const incomes = planning.incomes.filter(item => plannedForMonth(item,selectedMonth));
+  byId('aah-add').hidden = incomes.length > 0;
+  let expected = 0;
+  for (const item of incomes) {
+    const received = rows.find(row => row.type === 'income' && row.plannedIncomeId === item.id);
+    const row = element('div',null,'plan-row');
+    const due = chargeDate(item,selectedMonth);
+    const title = element('div',null,'plan-title');
+    title.append(element('strong','AAH'),element('span',money(received?.cents ?? item.cents)));
+    const caption = element('p',received ?
+      'Reçu le ' + dateFormat.format(new Date(received.date + 'T12:00:00')) :
+      'Prévu le ' + dateFormat.format(new Date(due + 'T12:00:00')) + ' · À confirmer','plan-meta');
+    const actions = element('div',null,'plan-actions');
+    if (!received) {
+      expected += item.cents;
+      if (selectedMonth <= today.slice(0,7)) {
+        actions.append(planButton('Confirmer le versement',button => openForm({
+          description:'AAH',category:'Aides',cents:item.cents,plannedIncomeId:item.id,
+          date:selectedMonth === today.slice(0,7) ? today : due
+        },'income',button),!storageReady));
+      }
+    }
+    actions.append(planButton('Modifier',button => openPlan('incomes',item,button)),
+      planButton('Arrêter',() => removePlan('incomes',item)));
+    row.append(title,caption,actions);
+    list.append(row);
+  }
+  if (!incomes.length) list.append(element('p','Ajoutez un montant et un jour de versement prévus.','plan-meta'));
+  byId('expected-income-note').hidden = !expected;
+  byId('expected-income-link').textContent = 'AAH à confirmer · ' + money(expected);
+}
+let purchaseAvailable = null;
+const purchasePrice = byId('purchase-price');
+purchasePrice.oninput = updatePurchaseResult;
+function updatePurchaseResult() {
+  const result = byId('purchase-result');
+  const raw = purchasePrice.value.trim();
+  result.classList.toggle('deficit',false);
+  if (!raw || purchaseAvailable === null) {
+    result.textContent = '';
+    return;
+  }
+  if (!/^[0-9]+([.,][0-9]{1,2})?$/.test(raw) || toCents(raw) <= 0) {
+    result.textContent = 'Saisissez un prix, par exemple 49,90 €.';
+    return;
+  }
+  const after = purchaseAvailable - toCents(raw);
+  result.classList.toggle('deficit',after < 0);
+  result.textContent = after < 0 ? 'Budget dépassé de ' + money(-after) + ' après l’achat.' :
+    'Dans votre budget saisi · ' + money(after) + ' après l’achat.';
+}
+function renderAvailableBudget(rows, outstanding) {
+  const card = byId('forecast');
+  card.hidden = mode !== 'month';
+  if (card.hidden) return;
+  const income = rows.reduce((sum,row) => sum + (row.type === 'income' ? row.cents : 0),0);
+  const expenses = rows.reduce((sum,row) => sum + (row.type === 'expense' ? row.cents : 0),0);
+  const remaining = income - expenses - outstanding;
+  purchaseAvailable = income > 0 ? remaining : null;
+  const ring = byId('purchase-ring');
+  const value = byId('forecast-value');
+  const ratio = income ? Math.max(0,remaining / income) : 0;
+  ring.style.setProperty('--available',(ratio * 100) + '%');
+  ring.setAttribute('data-state',purchaseAvailable === null ? 'empty' : remaining < 0 ? 'deficit' : ratio <= .2 ? 'low' : 'available');
+  value.textContent = purchaseAvailable === null ? '—' : money(remaining);
+  value.classList.toggle('deficit',purchaseAvailable !== null && remaining < 0);
+  byId('forecast-note').textContent = purchaseAvailable === null ? 'Ajoutez un revenu pour calculer le disponible de ce mois.' :
+    money(income) + ' de revenus − ' + money(expenses) + ' dépensés − ' + money(outstanding) + ' de charges à payer.';
+  byId('purchase-check').hidden = purchaseAvailable === null;
+  renderDailyGuide(purchaseAvailable);
+  updatePurchaseResult();
+}
+
+function goalReserve(goal) {
+  return Math.min(goal.monthly,Math.max(0,goal.target - goal.saved));
+}
+function renderDailyGuide(available) {
+  const panel = byId('daily-guide');
+  panel.hidden = available === null || selectedMonth !== today.slice(0,7);
+  if (panel.hidden) return;
+  const days = Number(chargeDate({day:31},selectedMonth).slice(-2)) - Number(today.slice(-2)) + 1;
+  const reserve = goals.reduce((sum,goal) => sum + goalReserve(goal),0);
+  const spendable = available - reserve;
+  const perDay = Math.max(0,Math.floor(spendable / days));
+  byId('daily-value').textContent = money(perDay) + ' par jour en moyenne';
+  const base = days + (days === 1 ? ' jour restant, aujourd’hui inclus.' : ' jours restants, aujourd’hui inclus.');
+  const projectNote = reserve ? ' Après ' + money(reserve) + ' réservés pour vos projets.' : '';
+  const shortfall = spendable < 0 ? ' Il manque ' + money(-spendable) + ' pour couvrir ce budget.' : '';
+  byId('daily-note').textContent = base + projectNote + shortfall;
+}
+
+const goalDialog = byId('goal-dialog');
+const goalName = byId('goal-name');
+const goalTarget = byId('goal-target');
+const goalSaved = byId('goal-saved');
+const goalMonthly = byId('goal-monthly');
+const goalDeadline = byId('goal-deadline');
+const goalError = byId('goal-error');
+let editingGoal;
+let goalTrigger;
+function saveGoals(next) {
+  try {
+    if (budgetSync) budgetSync.write([['goals:' + activeSpace,goals,next]]);
+    else localStorage.setItem(budgetKey(goalsKey),JSON.stringify(next));
+    goals = next;
+    return true;
+  } catch {
+    return false;
+  }
+}
+function renderGoals() {
+  const list = byId('goals-list');
+  list.replaceChildren();
+  if (!goalsReady) {
+    list.append(element('p','Les projets de cet espace sont inaccessibles.'));
+    return;
+  }
+  if (!goals.length) list.append(element('p','Ajoutez un projet pour suivre votre épargne et réserver un montant chaque mois.'));
+  for (const goal of goals) {
+    const row = element('div',null,'plan-row');
+    const title = element('div',null,'plan-title');
+    title.append(element('strong',goal.name),element('span',money(goal.saved) + ' sur ' + money(goal.target)));
+    const remaining = Math.max(0,goal.target - goal.saved);
+    const progress = element('progress',null,'goal-progress');
+    progress.max = goal.target;
+    progress.value = Math.min(goal.saved,goal.target);
+    progress.setAttribute('aria-label','Progression de ' + goal.name);
+    const note = element('p',remaining ? money(remaining) + ' à mettre de côté' +
+      (goalReserve(goal) ? ' · ' + money(goalReserve(goal)) + ' réservés par mois' : '') : 'Objectif atteint','plan-meta');
+    const actions = element('div',null,'plan-actions');
+    actions.append(planButton('Modifier',button => openGoal(goal,button)),planButton('Supprimer',() => {
+      if (!confirm('Supprimer le projet « ' + goal.name + ' » ?')) return;
+      if (!saveGoals(goals.filter(item => item.id !== goal.id))) {
+        status.textContent = 'La suppression a échoué.';
+        return;
+      }
+      render();
+      byId('goal-add').focus();
+      status.textContent = 'Projet supprimé.';
+    }));
+    row.append(title,progress,note);
+    if (goal.deadline && remaining > 0) {
+      const current = today.slice(0,7);
+      const [year, monthNumber] = goal.deadline.split('-').map(Number);
+      const [currentYear,currentMonth] = current.split('-').map(Number);
+      const months = (year-currentYear)*12 + monthNumber-currentMonth+1;
+      const pace = months > 0 ? money(Math.ceil(remaining / months)) + ' par mois d’ici ' + monthLabel(goal.deadline) + '.' :
+        'Le mois cible (' + monthLabel(goal.deadline) + ') est passé.';
+      row.append(element('p',pace,'plan-meta'));
+    }
+    row.append(actions);
+    list.append(row);
+  }
+}
+function openGoal(goal,trigger) {
+  if (!goalsReady) return;
+  editingGoal = goal;
+  goalTrigger = trigger;
+  byId('goal-title').textContent = goal ? 'Modifier le projet' : 'Nouveau projet';
+  goalError.hidden = true;
+  goalName.value = goal?.name ?? '';
+  goalDeadline.value = goal?.deadline ?? '';
+  for (const [field,key] of [[goalTarget,'target'],[goalSaved,'saved'],[goalMonthly,'monthly']]) {
+    field.value = goal ? (goal[key] / 100).toFixed(2).replace('.',',') : '';
+  }
+  goalDialog.showModal();
+  goalName.focus();
+}
+byId('goal-add').onclick = () => openGoal(null,byId('goal-add'));
+byId('goal-cancel').onclick = () => goalDialog.close();
+goalDialog.addEventListener('close',() => {
+  (goalTrigger?.isConnected ? goalTrigger : byId('goal-add')).focus();
+});
+byId('goal-form').onsubmit = event => {
+  event.preventDefault();
+  const name = goalName.value.trim();
+  const [target,saved,monthly] = [goalTarget,goalSaved,goalMonthly].map(field => toCents(field.value));
+  if (!name || target <= 0 || ![target,saved,monthly].every(value => Number.isSafeInteger(value) && value >= 0)) {
+    goalError.textContent = 'Saisissez un nom, un objectif supérieur à zéro et des montants valides.';
+    goalError.hidden = false;
+    return;
+  }
+  const goal = {id:editingGoal?.id ?? newId(),name,target,saved,monthly,deadline:goalDeadline.value};
+  const next = editingGoal ? goals.map(item => item.id === goal.id ? goal : item) : [...goals,goal];
+  if (!saveGoals(next)) {
+    goalError.textContent = 'L’enregistrement a échoué.';
+    goalError.hidden = false;
+    return;
+  }
+  goalDialog.close();
+  render();
+  status.textContent = 'Projet enregistré.';
+};
+
+const capDialog = byId('cap-dialog');
+const capAmount = byId('cap-amount');
+const capError = byId('cap-error');
+let capMonth;
+function monthCap() {
+  return caps.find(cap => cap.id === selectedMonth);
+}
+function renderCap(spending) {
+  const cap = monthCap();
+  const progress = byId('cap-progress');
+  const summary = byId('cap-summary');
+  byId('cap-edit').textContent = cap ? 'Modifier le plafond' : 'Définir un plafond';
+  progress.hidden = !cap;
+  if (!cap) {
+    summary.textContent = capsReady ? 'Fixez un plafond pour l’ensemble de vos dépenses du mois.' : 'Le plafond est inaccessible.';
+    return;
+  }
+  const spent = [...spending.values()].reduce((sum,value) => sum + value,0);
+  const remaining = cap.cents - spent;
+  progress.max = cap.cents;
+  progress.value = Math.min(spent,cap.cents);
+  summary.textContent = money(spent) + ' dépensés sur ' + money(cap.cents) + ' · ' +
+    (remaining < 0 ? money(-remaining) + ' de dépassement' : money(remaining) + ' restants');
+}
+byId('cap-edit').onclick = () => {
+  capMonth = selectedMonth;
+  const cap = monthCap();
+  capAmount.value = cap ? (cap.cents / 100).toFixed(2).replace('.',',') : '';
+  capError.hidden = true;
+  byId('cap-remove').hidden = !cap;
+  capDialog.showModal();
+  capAmount.focus();
+};
+byId('cap-cancel').onclick = () => capDialog.close();
+byId('cap-form').onsubmit = event => {
+  event.preventDefault();
+  const cents = toCents(capAmount.value);
+  if (!Number.isSafeInteger(cents) || cents <= 0) {
+    capError.textContent = 'Saisissez un montant supérieur à zéro.';
+    capError.hidden = false;
+    return;
+  }
+  storeMonthlyCaps([...caps.filter(item => item.id !== capMonth),{id:capMonth,cents}],'Plafond mensuel enregistré.');
+};
+byId('cap-remove').onclick = () => {
+  if (confirm('Retirer le plafond de ce mois ?')) {
+    storeMonthlyCaps(caps.filter(item => item.id !== capMonth),'Plafond mensuel retiré.');
+  }
+};
+function storeMonthlyCaps(next,message) {
+  try {
+    if (budgetSync) budgetSync.write([['caps:' + activeSpace,caps,next]]);
+    else localStorage.setItem(budgetKey(capsKey),JSON.stringify(next));
+    caps = next;
+  } catch {
+    capError.textContent = 'L’enregistrement a échoué.';
+    capError.hidden = false;
+    return;
+  }
+  capDialog.close();
+  render();
+  byId('cap-edit').focus();
+  status.textContent = message;
+}
+function comparableExpenses(period, cutoff) {
+  const totals = new Map();
+  for (const row of records) {
+    if (row.type !== 'expense' || row.date.slice(0,7) !== period || Number(row.date.slice(-2)) > cutoff) continue;
+    totals.set(row.category,(totals.get(row.category) || 0) + row.cents);
+  }
+  return totals;
+}
+function renderSmartInsights(rows, spending) {
+  const panel = byId('smart-insights');
+  const list = byId('smart-insight-list');
+  list.replaceChildren();
+  panel.hidden = mode !== 'month';
+  if (panel.hidden) return;
+  const items = [];
+  const cap = monthCap();
+  const spent = [...spending.values()].reduce((sum,value) => sum + value,0);
+  if (cap && spent > cap.cents) items.push('Plafond mensuel dépassé de ' + money(spent - cap.cents) + '.');
+  else if (cap && spent * 5 >= cap.cents * 4) items.push('Plafond mensuel proche. Il reste ' + money(cap.cents - spent) + '.');
+  const tightEnvelopes = planning.envelopes.filter(item => item.month === selectedMonth &&
+    (spending.get(item.category) || 0) * 5 >= item.cents * 4);
+  if (tightEnvelopes.length) items.push('Enveloppes à surveiller : ' + tightEnvelopes.map(item=>item.category).join(', ') + '.');
+  if (selectedMonth <= today.slice(0,7)) {
+    const current = selectedMonth === today.slice(0,7);
+    const cutoff = current ? Number(today.slice(-2)) : 31;
+    const previous = comparableExpenses(monthOffset(selectedMonth,-1),cutoff);
+    if (previous.size) {
+      const currentSpending = current ? comparableExpenses(selectedMonth,cutoff) : spending;
+      const changes = [...currentSpending].map(([category,value])=>[category,value-(previous.get(category) ?? 0)])
+        .filter(([,difference])=>difference>0).sort((a,b)=>b[1]-a[1]);
+      if (changes.length) {
+        const [category,difference] = changes[0];
+        items.push(category + ' : ' + money(difference) + ' de plus que ' +
+          (current ? 'sur les mêmes jours du mois précédent.' : 'le mois précédent.'));
+      }
+    }
+  }
+  const latestImport = rows.filter(row => row.id.startsWith('releve-')).map(row=>row.date).sort().at(-1);
+  if (latestImport) items.push('Dernière opération importée datée du ' + dateFormat.format(new Date(latestImport+'T12:00:00')) + '.');
+  panel.hidden = !items.length;
+  list.append(...items.map(value=>element('li',value)));
+}
+let calendarSelection = null;
+let calendarEvents = [];
+const calendarDays = byId('calendar-days');
+function getCalendarEvents(rows,period) {
+  const events = [];
+  for (const [entries,type,linkedId] of [[planning.charges,'expense','chargeId'],[planning.incomes,'income','plannedIncomeId']]) {
+    for (const item of entries.filter(entry => plannedForMonth(entry,period))) {
+      const confirmed = rows.find(row=>row.type===type && row[linkedId]===item.id);
+      events.push({date:chargeDate(item,period),name:type==='income'?'AAH':item.description,
+        cents:confirmed?.cents ?? item.cents,type,confirmed:confirmed?.date ?? null});
+    }
+  }
+  return events.sort((a,b)=>a.date.localeCompare(b.date) || a.name.localeCompare(b.name,'fr'));
+}
+function calendarEventState(event) {
+  if (event.confirmed) return event.type === 'expense' ? 'Payée' : 'Reçu';
+  return event.type === 'expense' ? 'À payer' : 'À confirmer';
+}
+function renderCalendarAgenda() {
+  const title = byId('calendar-agenda-title');
+  const totals = byId('calendar-totals');
+  const agenda = byId('calendar-agenda');
+  const events = calendarSelection ? calendarEvents.filter(event=>event.date===calendarSelection) : calendarEvents;
+  title.textContent = calendarSelection ? 'Échéances du ' + dateFormat.format(new Date(calendarSelection+'T12:00:00')) : 'Échéances du mois';
+  byId('calendar-all').hidden = !calendarSelection;
+  for (const cell of calendarDays.querySelectorAll('button')) {
+    cell.setAttribute('aria-pressed',String(cell.dataset.calendarDay===calendarSelection));
+  }
+  agenda.replaceChildren();
+  let incoming = 0;
+  let outgoing = 0;
+  for (const event of events) {
+    if (!event.confirmed) {
+      if (event.type === 'income') incoming += event.cents;
+      else outgoing += event.cents;
+    }
+    const row = element('div',null,'plan-row');
+    const caption = element('div',null,'plan-title');
+    caption.append(element('strong',event.name),element('span',money(event.cents)));
+    const date = calendarSelection ? '' : dateFormat.format(new Date(event.date+'T12:00:00')) + ' · ';
+    const status = calendarEventState(event);
+    const confirmation = event.confirmed ? ' le ' + dateFormat.format(new Date(event.confirmed+'T12:00:00')) : '';
+    row.append(caption,element('p',date+status+confirmation,'plan-meta'));
+    agenda.append(row);
+  }
+  totals.hidden = !incoming && !outgoing;
+  totals.textContent = [outgoing ? money(outgoing)+' à payer' : '',incoming ? money(incoming)+' à confirmer' : ''].filter(Boolean).join(' · ');
+  if (!events.length) agenda.append(element('p',calendarSelection ? 'Aucune échéance ce jour-là.' : 'Aucune échéance prévue pour ce mois.'));
+}
+function renderCalendar(rows) {
+  const period = selectedMonth;
+  if (calendarSelection && calendarSelection.slice(0,7) !== period) calendarSelection = null;
+  calendarEvents = getCalendarEvents(rows,period);
+  byId('calendar-month').textContent = monthLabel(period);
+  byId('calendar-back').disabled = period === '1900-01';
+  byId('calendar-forward').disabled = period === '9999-12';
+  calendarDays.replaceChildren();
+  const firstDay = new Date(period+'-01T00:00:00Z').getUTCDay();
+  for (let blank=0;blank<(firstDay+6)%7;blank++) calendarDays.append(element('span'));
+  const lastDay = Number(chargeDate({day:31},period).slice(-2));
+  for (let day=1;day<=lastDay;day++) {
+    const date = period+'-'+String(day).padStart(2,'0');
+    const events = calendarEvents.filter(event=>event.date===date);
+    const button = element('button');
+    button.type = 'button';
+    button.dataset.calendarDay = date;
+    button.setAttribute('aria-label',dateFormat.format(new Date(date+'T12:00:00')) + (events.length ? ', '+events.length+' échéance(s)' : ''));
+    if (date === today) button.setAttribute('aria-current','date');
+    const marks = element('span',null,'calendar-marks');
+    marks.setAttribute('aria-hidden','true');
+    const states = new Set(events.map(event=>event.confirmed?'settled':'pending-'+event.type));
+    for (const state of states) marks.append(element('i',null,'calendar-dot '+state));
+    button.append(element('span',String(day)),marks);
+    button.onclick = () => {
+      calendarSelection = calendarSelection === date ? null : date;
+      renderCalendarAgenda();
+    };
+    calendarDays.append(button);
+  }
+  renderCalendarAgenda();
+}
+for (const [id,delta] of [['calendar-back',-1],['calendar-forward',1]]) {
+  byId(id).onclick = () => {
+    month.value = selectedMonth = monthOffset(selectedMonth,delta);
+    calendarSelection = null;
+    render();
+  };
+}
+byId('calendar-all').onclick = () => {
+  const previous = calendarSelection;
+  calendarSelection = null;
+  renderCalendarAgenda();
+  calendarDays.querySelector('[data-calendar-day="'+previous+'"]')?.focus();
+};
+
+function chargeDate(charge, period) {
+  const [year, monthNumber] = period.split('-').map(Number);
+  const lastDay = new Date(year,monthNumber,0).getDate();
+  return period + '-' + String(Math.min(charge.day,lastDay)).padStart(2,'0');
+}
+function envelopeSuggestion(category, month) {
+  const cutoff = month < today.slice(0,7) ? month : today.slice(0,7);
+  const [year, monthNumber] = cutoff.split('-').map(Number);
+  const start = new Date(Date.UTC(year,monthNumber - 4,1)).toISOString().slice(0,7);
+  const trackedMonths = new Set();
+  let spent = 0;
+  for (const row of records) {
+    const period = row.date.slice(0,7);
+    if (period < start || period >= cutoff) continue;
+    trackedMonths.add(period);
+    if (row.type === 'expense' && row.category === category) spent += row.cents;
+  }
+  if (!spent) return null;
+  return {cents:Math.ceil(spent / trackedMonths.size / 100) * 100,months:trackedMonths.size};
+}
+function updateEnvelopeSuggestion() {
+  const suggestion = planKind === 'envelopes' && !planEditing ?
+    envelopeSuggestion(planFields.category.value,planMonth) : null;
+  byId('envelope-suggestion').hidden = !suggestion;
+  if (!suggestion) return;
+  byId('envelope-suggestion-note').textContent = money(suggestion.cents) +
+    ' suggérés d’après vos dépenses sur ' + suggestion.months + (suggestion.months === 1 ? ' mois suivi.' : ' mois suivis.');
+  byId('use-envelope-suggestion').onclick = () => {
+    planFields.amount.value = (suggestion.cents / 100).toFixed(2).replace('.',',');
+    planFields.amount.focus();
+  };
+}
+let suggestChargeCategory = false;
+planFields.category.onchange = () => {
+  suggestChargeCategory = false;
+  updateEnvelopeSuggestion();
+};
+planFields.description.oninput = () => {
+  if (!suggestChargeCategory) return;
+  planFields.category.value = guessedCategory('expense',statementLabel(planFields.description.value));
+};
+function openPlan(kind, item, trigger) {
+  if (!planReady) return;
+  planKind = kind;
+  planEditing = item;
+  planMonth = selectedMonth;
+  planTrigger = trigger;
+  planForm.reset();
+  planError.hidden = true;
+  const charge = kind === 'charges';
+  const income = kind === 'incomes';
+  suggestChargeCategory = charge && (!item || item.category === 'Autre');
+  byId('plan-title').textContent = income ? (item ? 'Modifier l’AAH prévue' : 'Prévoir l’AAH chaque mois') :
+    charge ? (item ? 'Modifier la charge' : 'Ajouter une charge mensuelle') :
+    (item ? 'Modifier l’enveloppe' : 'Définir une enveloppe');
+  byId('charge-label').hidden = !charge;
+  byId('charge-day').hidden = !charge && !income;
+  byId('plan-day-label').textContent = income ? 'Jour de versement prévu' : 'Jour du mois';
+  byId('plan-category-label').hidden = income;
+  planFields.category.required = !income;
+  planFields.description.required = charge;
+  planFields.day.required = charge || income;
+  planFields.category.replaceChildren(...groups.expense.map(label => new Option(label,label)));
+  if (charge && !item) planFields.category.value = 'Autre';
+  if (item) {
+    planFields.description.value = item.description || '';
+    planFields.category.value = item.category;
+    planFields.amount.value = (item.cents / 100).toFixed(2).replace('.',',');
+    planFields.day.value = item.day ?? 1;
+  }
+  updateEnvelopeSuggestion();
+  planDialog.showModal();
+  (income ? planFields.amount : charge ? planFields.description : planFields.category).focus();
+}
+function showPlanError(message) {
+  planError.textContent = message;
+  planError.hidden = false;
+}
+planForm.onsubmit = event => {
+  event.preventDefault();
+  const category = planFields.category.value;
+  const cents = toCents(planFields.amount.value);
+  const description = planFields.description.value.trim();
+  const charge = planKind === 'charges';
+  const income = planKind === 'incomes';
+  const day = Number(planFields.day.value);
+  if (!Number.isSafeInteger(cents) || cents <= 0) return showPlanError('Saisissez un montant supérieur à zéro.');
+  if (charge && !description) return showPlanError('Saisissez le nom de la charge.');
+  const entries = planning[planKind];
+  if (income && !planEditing && entries.some(entry => !entry.end || entry.end > planMonth)) {
+    return showPlanError('Un versement d’AAH est déjà prévu pour ce mois ou un mois suivant.');
+  }
+  if (!charge && !income && entries.some(item => item.month === planMonth && item.category === category && item.id !== planEditing?.id)) {
+    return showPlanError('Une enveloppe existe déjà pour cette catégorie. Vous pouvez la modifier.');
+  }
+  const id = planEditing?.id ?? newId();
+  const item = income ? {...planEditing,id,cents,day,start:planEditing?.start ?? planMonth} :
+    charge ? {...planEditing, id, category, cents, description, day, start:planEditing?.start ?? planMonth} :
+    {id, month:planMonth, category, cents};
+  const next = planEditing ? entries.map(entry => entry.id === id ? item : entry) : [...entries,item];
+  if (!savePlanning({...planning,[planKind]:next})) return showPlanError('L’enregistrement a échoué.');
+  planDialog.close();
+  render();
+  status.textContent = income ? 'AAH mensuelle prévue.' : charge ? 'Charge enregistrée.' : 'Enveloppe enregistrée.';
+};
+function removePlan(kind, item) {
+  const charge = kind === 'charges';
+  const income = kind === 'incomes';
+  if (!confirm(income ? 'Arrêter de prévoir l’AAH à partir du mois affiché ? Les versements confirmés restent dans les opérations.' : charge ? 'Arrêter cette charge à partir du mois affiché ? Les paiements enregistrés restent dans les opérations.' :
+    'Supprimer cette enveloppe du mois ?')) return;
+  const next = charge || income ? planning[kind].map(entry => entry.id === item.id ? {...entry,end:selectedMonth} : entry) :
+    planning.envelopes.filter(entry => entry.id !== item.id);
+  if (!savePlanning({...planning,[kind]:next})) {
+    status.textContent = 'La modification a échoué.';
+    return;
+  }
+  render();
+  byId(income ? 'aah-add' : charge ? 'charge-add' : 'envelope-add').focus();
+  status.textContent = income ? 'Prévision d’AAH arrêtée.' : charge ? 'Charge arrêtée.' : 'Enveloppe supprimée.';
+}
+for (const [id,kind] of [['envelope-add','envelopes'],['charge-add','charges'],['aah-add','incomes']]) {
+  const button = byId(id);
+  button.onclick = () => openPlan(kind,null,button);
+}
+byId('plan-cancel').onclick = () => planDialog.close();
+planDialog.addEventListener('close', () => {
+  const fallback = byId(planKind === 'incomes' ? 'aah-add' : planKind === 'charges' ? 'charge-add' : 'envelope-add');
+  (planTrigger?.isConnected ? planTrigger : fallback).focus();
+});
+function switchSpace(id) {
+  if (!spaces.some(space => space.id === id)) return;
+  activeSpace = id;
+  calendarSelection = null;
+  try {
+    localStorage.setItem(activeSpaceKey,id);
+  } catch {
+    // The active space can still be selected for this session.
+  }
+  renderSpaces();
+  loadBudget();
+  render();
+}
+spaceSelect.onchange = () => switchSpace(spaceSelect.value);
+byId('space-add').onclick = () => {
+  spaceForm.reset();
+  spaceError.hidden = true;
+  spaceDialog.showModal();
+  spaceForm.elements.namedItem('name').focus();
+};
+byId('space-cancel').onclick = () => spaceDialog.close();
+spaceForm.onsubmit = event => {
+  event.preventDefault();
+  const name = spaceForm.elements.namedItem('name').value.trim();
+  if (!name || spaces.some(space => space.name.localeCompare(name,'fr',{sensitivity:'base'}) === 0)) {
+    spaceError.textContent = name ? 'Ce nom est déjà utilisé.' : 'Saisissez un nom.';
+    spaceError.hidden = false;
+    return;
+  }
+  const id = newId();
+  const next = [...spaces,{id,name}];
+  try {
+    if (budgetSync) budgetSync.write([['spaces',spaces,next]]);
+    else localStorage.setItem(spaceKey,JSON.stringify(next.filter(space => space.id !== defaultSpace.id)));
+  } catch {
+    spaceError.textContent = 'La création de l’espace a échoué.';
+    spaceError.hidden = false;
+    return;
+  }
+  spaces = next;
+  spaceDialog.close();
+  switchSpace(id);
+  spaceSelect.focus();
+  status.textContent = 'Espace créé.';
+};
+render();
+budgetSync?.start(() => {
+  spacesReady = true;
+  loadSpaces();
+  renderSpaces();
+  loadBudget();
+  render();
+});
+</script></body></html>
